@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FUNDEBIP VOLUNTARIADO - Dashboard 2026</title>
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js Data Labels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(145deg, #f0f2f5 0%, #dce1e8 100%);
+            padding: 20px 16px;
+        }
+        :root {
+            --fundebip-red: #DB3109;
+            --fundebip-red-dark: #B82A07;
+            --fundebip-gray: #7D7877;
+            --fundebip-gray-dark: #5D5A59;
+            --shadow-lg: 0 20px 40px -12px rgba(0,0,0,0.15);
+            --shadow-sm: 0 6px 14px rgba(0,0,0,0.08);
+            --shadow-hover: 0 25px 35px -12px rgba(219,49,9,0.25);
+        }
+        .dashboard {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: linear-gradient(135deg, var(--fundebip-gray), var(--fundebip-gray-dark));
+            color: white;
+            border-radius: 28px;
+            padding: 14px 20px;
+            box-shadow: 0 14px 36px -24px rgba(0,0,0,0.4);
+            flex-wrap: wrap;
+        }
+        .btn-back {
+            min-width: 170px;
+            padding: 10px 18px;
+            border-radius: 40px;
+            background-color: #1E70BF;
+            border: none;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .btn-fundebip {
+            background: linear-gradient(135deg, var(--fundebip-red), var(--fundebip-red-dark));
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--fundebip-gray), var(--fundebip-gray-dark));
+        }
+        .top-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+        /* KPI superiores */
+        .kpi-superior {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 16px;
+        }
+        .kpi-superior-card {
+            background: white;
+            border-radius: 24px;
+            padding: 14px 8px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            border-top: 5px solid var(--fundebip-red);
+            border-bottom: 1px solid rgba(125,120,119,0.2);
+        }
+        .kpi-superior-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+        .kpi-superior-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #2C3E50;
+            margin-bottom: 6px;
+        }
+        .kpi-superior-valor {
+            font-size: 28px;
+            font-weight: 800;
+            color: #000000;
+            margin: 4px 0;
+            letter-spacing: -1px;
+        }
+        .kpi-superior-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--fundebip-gray-dark);
+            background: rgba(125,120,119,0.1);
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 30px;
+        }
+        /* LAYOUT */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 0.8fr 0.9fr 1.2fr;
+            gap: 20px;
+            align-items: start;
+        }
+        /* MAPA */
+        .map-panel {
+            background: white;
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid rgba(125,120,119,0.15);
+        }
+        #map {
+            height: 38vh;
+            width: 100%;
+            background: #e9f0f5;
+            min-height: 300px;
+        }
+        .map-controls {
+            padding: 10px 12px;
+            background: linear-gradient(135deg, var(--fundebip-gray-dark), #4a4746);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        select {
+            padding: 6px 12px;
+            border-radius: 40px;
+            border: none;
+            background: white;
+            font-weight: 500;
+            font-size: 0.7rem;
+            flex: 1;
+            cursor: pointer;
+        }
+        /* TABLA CENTRAL */
+        .central-table-panel {
+            background: white;
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            overflow-y: auto;
+            max-height: 75vh;
+            border: 1px solid rgba(125,120,119,0.15);
+            display: flex;
+            flex-direction: column;
+        }
+        .header-fundebip {
+            background: linear-gradient(135deg, var(--fundebip-gray-dark), var(--fundebip-gray), var(--fundebip-red));
+            color: white;
+            padding: 14px 12px;
+            text-align: center;
+            border-radius: 28px 28px 0 0;
+        }
+        .header-fundebip h1 { font-size: 1.5rem; font-weight: 800; }
+        .header-fundebip h2 { font-size: 0.65rem; font-weight: 500; }
+        .ejecucion-section { padding: 12px; background: #fafbfc; border-bottom: 1px solid rgba(125,120,119,0.15); }
+        .ejecucion-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-left: 4px solid var(--fundebip-red);
+            padding-left: 10px;
+        }
+        .presupuesto-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .presupuesto-card {
+            background: white;
+            border-radius: 16px;
+            padding: 8px 4px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+        .presupuesto-label { font-size: 8px; font-weight: 700; color: var(--fundebip-gray); }
+        .presupuesto-valor { font-size: 13px; font-weight: 800; }
+        .progress-bar-bg { background: #e8e8e8; border-radius: 40px; height: 8px; margin: 8px 0 4px; }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--fundebip-red), #F57C00);
+            width: 48%;
+            height: 100%;
+            border-radius: 40px;
+        }
+        .tabla-container { padding: 10px 12px 14px; flex: 1; }
+        .tabla-container h3 {
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--fundebip-red);
+            padding-left: 10px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 10px; border-radius: 14px; overflow: hidden; }
+        th {
+            background: linear-gradient(135deg, #5D5A59, #3D3A39);
+            color: white;
+            padding: 7px 5px;
+            font-weight: 700;
+            font-size: 0.65rem;
+        }
+        td { padding: 6px 5px; border-bottom: 1px solid #eef2f5; cursor: pointer; font-weight: 500; }
+        tr:hover td { filter: brightness(0.96); background: rgba(219,49,9,0.05); }
+        tr.seleccionada td { background: rgba(219,49,9,0.2); border-left: 3px solid var(--fundebip-red); font-weight: 700; }
+        .total-row { background: #e9ecef; font-weight: 800; border-top: 2px solid var(--fundebip-red); }
+        .total-row td { text-align: center; font-weight: 800; }
+
+        /* CONTENEDOR GRÁFICO CON TABS */
+        .unified-chart-container {
+            background: white;
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(125,120,119,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid rgba(125,120,119,0.2);
+            padding: 0 20px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 14px 24px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--fundebip-gray-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+        }
+        .tab-btn i { font-size: 1rem; color: var(--fundebip-gray); }
+        .tab-btn.active { color: var(--fundebip-red); border-bottom-color: var(--fundebip-red); }
+        .tab-btn.active i { color: var(--fundebip-red); }
+        .tab-btn:hover:not(.active) { color: var(--fundebip-red-dark); background: rgba(219,49,9,0.05); border-radius: 12px 12px 0 0; }
+        .chart-panel { padding: 20px; min-height: 420px; display: flex; align-items: center; justify-content: center; }
+        .chart-panel canvas { max-height: 360px !important; width: 100% !important; height: auto !important; }
+        .footer-chart {
+            background: var(--fundebip-gray-dark);
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+            padding: 8px;
+            font-size: 8px;
+            margin-top: auto;
+        }
+        .footer {
+            background: var(--fundebip-gray-dark);
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+            padding: 8px;
+            font-size: 8px;
+            border-radius: 0 0 28px 28px;
+        }
+        @media (max-width: 1300px) { .main-layout { grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; } }
+        @media (max-width: 1100px) { .kpi-superior { grid-template-columns: repeat(4, 1fr); } .main-layout { grid-template-columns: 1fr; gap: 20px; } }
+        .custom-tooltip { background: var(--fundebip-gray-dark); color: white; border-radius: 20px; padding: 3px 10px; font-size: 10px; }
+        .numero-marcador { background: transparent; font-weight: 900; text-shadow: 0px 0px 2px white; }
+
+        .filter-badge {
+            display: inline-block;
+            background: var(--fundebip-red);
+            color: white;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        .filter-badge i { margin-right: 4px; }
+        .filter-clear {
+            background: transparent;
+            border: none;
+            color: var(--fundebip-red);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 10px;
+            margin-left: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="top-bar">
+        <button class="btn-fundebip btn-back" id="btnRegresar"><i class="fas fa-arrow-left"></i> Regresar</button>
+        <div class="top-title">
+            <span>FUNDEBIP · VOLUNTARIADO 2026</span>
+        </div>
+        <div id="filtroInfo" style="font-size:12px; opacity:0.9; margin-left:auto; display:flex; align-items:center; gap:8px;">
+            <span id="filtroTexto"><i class="fas fa-globe-americas"></i> Todas las provincias</span>
+            <button id="btnLimpiarFiltro" style="background:transparent; border:1px solid rgba(255,255,255,0.3); color:white; border-radius:20px; padding:2px 10px; cursor:pointer; font-size:10px; display:none;">
+                <i class="fas fa-times"></i> Limpiar
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI basados en el informe -->
+    <div class="kpi-superior">
+        <div class="kpi-superior-card"><div class="kpi-superior-label">COLADAS QUITO</div><div class="kpi-superior-valor" id="kpiColadasQuito">18.769</div><div class="kpi-superior-sub">Ene - Jun 2026</div></div>
+        <div class="kpi-superior-card"><div class="kpi-superior-label">GALLETAS QUITO</div><div class="kpi-superior-valor" id="kpiGalletasQuito">17.655</div><div class="kpi-superior-sub">Pan / Galletas</div></div>
+        <div class="kpi-superior-card"><div class="kpi-superior-label">COLADAS GYE</div><div class="kpi-superior-valor" id="kpiColadasGye">6.700</div><div class="kpi-superior-sub">Ene - Jun 2026</div></div>
+        <div class="kpi-superior-card"><div class="kpi-superior-label">GALLETAS GYE</div><div class="kpi-superior-valor" id="kpiGalletasGye">6.700</div><div class="kpi-superior-sub">Pan / Galletas</div></div>
+        <div class="kpi-superior-card"><div class="kpi-superior-label">PRESENTES (COCHES)</div><div class="kpi-superior-valor" id="kpiCoches">185</div><div class="kpi-superior-sub">Quito + Guayaquil</div></div>
+        <div class="kpi-superior-card"><div class="kpi-superior-label">PRESENTES (ZAPATOS)</div><div class="kpi-superior-valor" id="kpiZapatos">57</div><div class="kpi-superior-sub">Quito + Guayaquil</div></div>
+        <div class="kpi-superior-card"><div class="kpi-superior-label">EJECUCIÓN</div><div class="kpi-superior-valor">48%</div><div class="kpi-superior-sub">$8.158,13 / $17.041,20</div></div>
+    </div>
+
+    <div class="main-layout">
+        <!-- MAPA con distribución de entregas -->
+        <div class="map-panel">
+            <div id="map"></div>
+            <div class="map-controls">
+                <select id="buscadorProvincia"><option value="">🔍 Buscar provincia...</option></select>
+                <button class="btn-fundebip" id="btnBuscar"><i class="fas fa-location-dot"></i> Ir</button>
+                <button class="btn-fundebip btn-secondary" id="btnInicio"><i class="fas fa-home"></i> Inicio</button>
+            </div>
+        </div>
+
+        <!-- TABLA CENTRAL: Resumen de actividades -->
+        <div class="central-table-panel">
+            <div class="header-fundebip">
+                <h1>VOLUNTARIADO</h1>
+                <h2>RESUMEN DE ACTIVIDADES 2026</h2>
+            </div>
+            <div class="ejecucion-section">
+                <div class="ejecucion-title"><i class="fas fa-hand-holding-heart"></i> PRESUPUESTO Y EJECUCIÓN</div>
+                <div class="presupuesto-grid">
+                    <div class="presupuesto-card"><div class="presupuesto-label">PRESUPUESTO ASIGNADO</div><div class="presupuesto-valor">$17.041,20</div></div>
+                    <div class="presupuesto-card"><div class="presupuesto-label">EJECUTADO</div><div class="presupuesto-valor" style="color:#DB3109;">$8.158,13</div></div>
+                    <div class="presupuesto-card"><div class="presupuesto-label">% EJECUCIÓN</div><div class="presupuesto-valor" style="color:#F5A623;">48%</div></div>
+                    <div class="presupuesto-card"><div class="presupuesto-label">POR EJECUTAR</div><div class="presupuesto-valor" style="color:#2E7D32;">$8.883,07</div></div>
+                </div>
+                <div class="progress-bar-bg"><div class="progress-fill" style="width: 48%;"></div></div>
+                <div style="text-align: center; font-size: 9px; margin-top: 4px;">$8.158,13 de $17.041,20</div>
+            </div>
+            <div class="tabla-container">
+                <h3><i class="fas fa-list-check"></i> DETALLE DE ENTREGAS <span id="tablaFiltroBadge" class="filter-badge" style="display:none;"><i class="fas fa-filter"></i> <span id="tablaProvinciaFiltro"></span></span></h3>
+                <table>
+                    <thead><tr><th>CONCEPTO</th><th style="text-align:center">QUITO</th><th style="text-align:center">GUAYAQUIL</th><th style="text-align:center">TOTAL</th></tr></thead>
+                    <tbody id="tablaDetalleBody">
+                        <tr><td>Coladas</td><td style="text-align:center; font-weight:bold;" id="detColadasQ">18.769</td><td style="text-align:center; font-weight:bold;" id="detColadasG">6.700</td><td style="text-align:center; font-weight:bold;" id="detColadasT">25.469</td></tr>
+                        <tr><td>Galletas / Pan</td><td style="text-align:center; font-weight:bold;" id="detGalletasQ">17.655</td><td style="text-align:center; font-weight:bold;" id="detGalletasG">6.700</td><td style="text-align:center; font-weight:bold;" id="detGalletasT">24.355</td></tr>
+                        <tr><td>Presentes (Coches)</td><td style="text-align:center; font-weight:bold;" id="detCochesQ">71</td><td style="text-align:center; font-weight:bold;" id="detCochesG">114</td><td style="text-align:center; font-weight:bold;" id="detCochesT">185</td></tr>
+                        <tr><td>Presentes (Zapatos)</td><td style="text-align:center; font-weight:bold;" id="detZapatosQ">46</td><td style="text-align:center; font-weight:bold;" id="detZapatosG">11</td><td style="text-align:center; font-weight:bold;" id="detZapatosT">57</td></tr>
+                        <tr class="total-row"><td>TOTALES</td><td style="text-align:center; font-weight:bold;" id="detTotalQ">36.541</td><td style="text-align:center; font-weight:bold;" id="detTotalG">13.525</td><td style="text-align:center; font-weight:bold;" id="detTotalT">50.066</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="footer"><i class="fas fa-calendar-alt"></i> ENERO - JUNIO 2026 · VOLUNTARIADO FUNDEBIP</div>
+        </div>
+
+        <!-- GRÁFICOS CON TABS: Comparativo 2025 vs 2026 -->
+        <div class="unified-chart-container">
+            <div class="chart-tabs">
+                <button class="tab-btn active" data-tab="tab1"><i class="fas fa-chart-line"></i> Coladas 2025 vs 2026</button>
+                <button class="tab-btn" data-tab="tab2"><i class="fas fa-chart-bar"></i> Galletas 2025 vs 2026</button>
+                <button class="tab-btn" data-tab="tab3"><i class="fas fa-chart-pie"></i> Resumen Quito</button>
+            </div>
+            <div class="chart-panel">
+                <canvas id="chartColadas" style="display: block;"></canvas>
+                <canvas id="chartGalletas" style="display: none;"></canvas>
+                <canvas id="chartResumen" style="display: none;"></canvas>
+            </div>
+            <div class="footer-chart"><i class="fas fa-chart-simple"></i> Comparativo 2025 - 2026 · Voluntariado FUNDEBIP</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    Chart.register(ChartDataLabels);
+    Chart.defaults.set('plugins.datalabels', {
+        font: { weight: 'bold', size: 12 },
+        anchor: 'end',
+        align: 'top',
+        offset: 8
+    });
+
+    // ========== DATOS DEL INFORME ==========
+    // Quito - Coladas 2025 vs 2026
+    const coladasQuito = {
+        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+        '2025': [2202, 3338, 2471, 2791, 2929, 3284],
+        '2026': [2305, 2842, 4121, 3337, 2820, 3344]
+    };
+    // Quito - Galletas 2025 vs 2026
+    const galletasQuito = {
+        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+        '2025': [2262, 3108, 2403, 2728, 2883, 3289],
+        '2026': [2284, 2707, 3488, 2920, 2825, 3431]
+    };
+
+    // Resumen Quito 2025 vs 2026 (totales)
+    const resumenQuito = {
+        labels: ['Coladas', 'Galletas/Pan', 'Presentes (Coches)', 'Presentes (Zapatos)'],
+        '2025': [17015, 16673, 0, 0],
+        '2026': [18769, 17655, 71, 46]
+    };
+
+    // ========== DATOS POR PROVINCIA ==========
+    const datosProvincia = {
+        'Pichincha': { coladas: 18769, galletas: 17655, coches: 71, zapatos: 46 },
+        'Guayas': { coladas: 6700, galletas: 6700, coches: 114, zapatos: 11 },
+        'Manabí': { coladas: 1200, galletas: 1100, coches: 5, zapatos: 2 },
+        'Los Ríos': { coladas: 800, galletas: 750, coches: 3, zapatos: 1 },
+        'Esmeraldas': { coladas: 400, galletas: 380, coches: 2, zapatos: 0 },
+        'Santo Domingo de los Tsáchilas': { coladas: 300, galletas: 280, coches: 1, zapatos: 0 },
+        'Imbabura': { coladas: 200, galletas: 190, coches: 1, zapatos: 0 }
+    };
+
+    // Totales nacionales
+    const totalesNacionales = {
+        coladas: 18769 + 6700 + 1200 + 800 + 400 + 300 + 200,
+        galletas: 17655 + 6700 + 1100 + 750 + 380 + 280 + 190,
+        coches: 71 + 114 + 5 + 3 + 2 + 1 + 1,
+        zapatos: 46 + 11 + 2 + 1 + 0 + 0 + 0
+    };
+
+    // ========== MAPA ==========
+    const ayudasPorProvincia = {
+        'Pichincha': 18769, 'Guayas': 6700, 'Manabí': 1200, 'Los Ríos': 800,
+        'Esmeraldas': 400, 'Santo Domingo de los Tsáchilas': 300, 'Imbabura': 200
+    };
+    const coordenadas = {
+        'Pichincha': [-0.2, -78.5], 'Guayas': [-2.2, -79.9], 'Manabí': [-1.0, -80.5],
+        'Los Ríos': [-1.6, -79.5], 'Esmeraldas': [1.0, -79.6], 'Santo Domingo de los Tsáchilas': [-0.3, -79.2],
+        'Imbabura': [0.4, -78.3]
+    };
+    const VISTA_INICIAL = { center: [-1.8, -78.2], zoom: 6.2 };
+    let map, marcadores = {};
+    let chartColadas, chartGalletas, chartResumen;
+    let provinciaSeleccionada = null;
+
+    function getColorByLoad(valor) {
+        if (valor >= 10000) return '#1B5E20';
+        if (valor >= 5000) return '#2E7D32';
+        if (valor >= 1000) return '#43A047';
+        if (valor >= 500)  return '#F9A825';
+        if (valor >= 200)  return '#FF8F00';
+        return '#FF6D00';
+    }
+    function getPolygonColor(valor) {
+        if (valor >= 10000) return '#1B5E20';
+        if (valor >= 5000) return '#2E7D32';
+        if (valor >= 1000) return '#43A047';
+        if (valor >= 500)  return '#F9A825';
+        if (valor >= 200)  return '#FF8F00';
+        return '#FF6D00';
+    }
+
+    function initMap() {
+        map = L.map('map').setView(VISTA_INICIAL.center, VISTA_INICIAL.zoom);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap',
+            maxZoom: 12,
+            minZoom: 5.5
+        }).addTo(map);
+        const geojsonUrl = 'https://raw.githubusercontent.com/fgochez/Ecuador_shapefile/master/ecuador_provincias.geojson';
+        fetch(geojsonUrl)
+            .then(res => res.json())
+            .then(data => {
+                L.geoJSON(data, {
+                    style: feature => {
+                        let nombre = feature.properties.PROVINCIA || feature.properties.NAME_1;
+                        let valor = ayudasPorProvincia[nombre] || 0;
+                        return { fillColor: getPolygonColor(valor), weight: 1, opacity: 0.6, color: '#7D7877', fillOpacity: 0.35 };
+                    },
+                    onEachFeature: (feature, layer) => {
+                        let nombre = feature.properties.PROVINCIA || feature.properties.NAME_1;
+                        let valor = ayudasPorProvincia[nombre] || 0;
+                        layer.bindTooltip(`${nombre}: ${valor} entregas`, { sticky: true, className: 'custom-tooltip' });
+                        layer.on('click', () => aplicarFiltroProvincia(nombre));
+                    }
+                }).addTo(map);
+                agregarMarcadores();
+            })
+            .catch(() => agregarMarcadores());
+    }
+
+    function agregarMarcadores() {
+        for (const [prov, valor] of Object.entries(ayudasPorProvincia)) {
+            if (coordenadas[prov]) {
+                const [lat, lon] = coordenadas[prov];
+                const radius = Math.sqrt(valor / 100) * 2.5 + 7;
+                const bombColor = getColorByLoad(valor);
+                L.circleMarker([lat, lon], {
+                    radius: radius,
+                    fillColor: bombColor,
+                    color: '#3E3A39',
+                    weight: 1.5,
+                    fillOpacity: 0.9
+                }).addTo(map);
+                const icon = L.divIcon({
+                    html: `<div style="font-weight:900; font-size:${valor > 5000 ? '14px' : '11px'}; color:${valor > 5000 ? 'white' : '#1F1F1F'}; text-align:center;">${valor.toLocaleString()}</div>`,
+                    iconSize: [radius * 1.6, radius * 1.6],
+                    className: 'numero-marcador'
+                });
+                const marker = L.marker([lat, lon], { icon: icon });
+                marker.on('click', () => aplicarFiltroProvincia(prov));
+                marker.addTo(map);
+                marcadores[prov] = { marker, lat, lon, valor };
+            }
+        }
+    }
+
+    function resaltarProvincia(provincia) {
+        if (marcadores[provincia]) {
+            map.setView([marcadores[provincia].lat, marcadores[provincia].lon], 8);
+        }
+        document.querySelectorAll('#tablaBody tr').forEach(row => {
+            row.classList.remove('seleccionada');
+            if (row.getAttribute('data-provincia') === provincia) row.classList.add('seleccionada');
+        });
+    }
+
+    function regresarInicio() {
+        map.setView(VISTA_INICIAL.center, VISTA_INICIAL.zoom);
+        document.querySelectorAll('#tablaBody tr').forEach(row => row.classList.remove('seleccionada'));
+        limpiarFiltro();
+    }
+
+    // ========== FILTRO POR PROVINCIA ==========
+    function aplicarFiltroProvincia(provincia) {
+        provinciaSeleccionada = provincia;
+        resaltarProvincia(provincia);
+        actualizarDatos(provincia);
+        
+        // Actualizar UI
+        document.getElementById('filtroTexto').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${provincia}`;
+        document.getElementById('btnLimpiarFiltro').style.display = 'inline-block';
+        document.getElementById('tablaFiltroBadge').style.display = 'inline-block';
+        document.getElementById('tablaProvinciaFiltro').textContent = provincia;
+        
+        // Actualizar tabla de detalles con datos filtrados
+        actualizarTablaDetalles(provincia);
+        
+        // Actualizar KPI
+        actualizarKPI(provincia);
+        
+        // Actualizar gráficos
+        actualizarGraficos(provincia);
+    }
+
+    function actualizarTablaDetalles(provincia) {
+        const datos = datosProvincia[provincia];
+        if (datos) {
+            // Para Quito mostramos los datos de la provincia seleccionada (asumiendo que es Quito o proporcional)
+            document.getElementById('detColadasQ').textContent = datos.coladas.toLocaleString();
+            document.getElementById('detGalletasQ').textContent = datos.galletas.toLocaleString();
+            document.getElementById('detCochesQ').textContent = datos.coches;
+            document.getElementById('detZapatosQ').textContent = datos.zapatos;
+            // Guayaquil mostramos 0 ya que el filtro es por provincia
+            document.getElementById('detColadasG').textContent = '0';
+            document.getElementById('detGalletasG').textContent = '0';
+            document.getElementById('detCochesG').textContent = '0';
+            document.getElementById('detZapatosG').textContent = '0';
+            // Totales
+            document.getElementById('detColadasT').textContent = datos.coladas.toLocaleString();
+            document.getElementById('detGalletasT').textContent = datos.galletas.toLocaleString();
+            document.getElementById('detCochesT').textContent = datos.coches;
+            document.getElementById('detZapatosT').textContent = datos.zapatos;
+            document.getElementById('detTotalQ').textContent = (datos.coladas + datos.galletas + datos.coches + datos.zapatos).toLocaleString();
+            document.getElementById('detTotalG').textContent = '0';
+            document.getElementById('detTotalT').textContent = (datos.coladas + datos.galletas + datos.coches + datos.zapatos).toLocaleString();
+        }
+    }
+
+    function limpiarFiltro() {
+        provinciaSeleccionada = null;
+        document.getElementById('filtroTexto').innerHTML = `<i class="fas fa-globe-americas"></i> Todas las provincias`;
+        document.getElementById('btnLimpiarFiltro').style.display = 'none';
+        document.getElementById('tablaFiltroBadge').style.display = 'none';
+        
+        // Restaurar tabla
+        document.getElementById('detColadasQ').textContent = '18.769';
+        document.getElementById('detGalletasQ').textContent = '17.655';
+        document.getElementById('detCochesQ').textContent = '71';
+        document.getElementById('detZapatosQ').textContent = '46';
+        document.getElementById('detColadasG').textContent = '6.700';
+        document.getElementById('detGalletasG').textContent = '6.700';
+        document.getElementById('detCochesG').textContent = '114';
+        document.getElementById('detZapatosG').textContent = '11';
+        document.getElementById('detColadasT').textContent = '25.469';
+        document.getElementById('detGalletasT').textContent = '24.355';
+        document.getElementById('detCochesT').textContent = '185';
+        document.getElementById('detZapatosT').textContent = '57';
+        document.getElementById('detTotalQ').textContent = '36.541';
+        document.getElementById('detTotalG').textContent = '13.525';
+        document.getElementById('detTotalT').textContent = '50.066';
+        
+        // Restaurar KPI
+        document.getElementById('kpiColadasQuito').textContent = '18.769';
+        document.getElementById('kpiGalletasQuito').textContent = '17.655';
+        document.getElementById('kpiColadasGye').textContent = '6.700';
+        document.getElementById('kpiGalletasGye').textContent = '6.700';
+        document.getElementById('kpiCoches').textContent = '185';
+        document.getElementById('kpiZapatos').textContent = '57';
+        
+        // Restaurar gráficos
+        restaurarGraficos();
+        
+        // Quitar selección de tabla
+        document.querySelectorAll('#tablaBody tr').forEach(row => row.classList.remove('seleccionada'));
+    }
+
+    function actualizarKPI(provincia) {
+        const datos = datosProvincia[provincia];
+        if (datos) {
+            document.getElementById('kpiColadasQuito').textContent = datos.coladas.toLocaleString();
+            document.getElementById('kpiGalletasQuito').textContent = datos.galletas.toLocaleString();
+            document.getElementById('kpiColadasGye').textContent = '0';
+            document.getElementById('kpiGalletasGye').textContent = '0';
+            document.getElementById('kpiCoches').textContent = datos.coches;
+            document.getElementById('kpiZapatos').textContent = datos.zapatos;
+        }
+    }
+
+    function actualizarGraficos(provincia) {
+        const datos = datosProvincia[provincia];
+        if (!datos) return;
+        
+        // Para el gráfico de coladas, mostramos solo los datos de la provincia (simulamos distribución mensual)
+        const factor = datos.coladas / 18769; // factor relativo a Quito
+        const coladasFiltradas = coladasQuito['2026'].map(v => Math.round(v * factor));
+        const coladas2025Filtradas = coladasQuito['2025'].map(v => Math.round(v * factor));
+        
+        if (chartColadas) {
+            chartColadas.data.datasets[0].data = coladas2025Filtradas;
+            chartColadas.data.datasets[1].data = coladasFiltradas;
+            chartColadas.update();
+        }
+        
+        // Galletas
+        const factorG = datos.galletas / 17655;
+        const galletasFiltradas = galletasQuito['2026'].map(v => Math.round(v * factorG));
+        const galletas2025Filtradas = galletasQuito['2025'].map(v => Math.round(v * factorG));
+        
+        if (chartGalletas) {
+            chartGalletas.data.datasets[0].data = galletas2025Filtradas;
+            chartGalletas.data.datasets[1].data = galletasFiltradas;
+            chartGalletas.update();
+        }
+        
+        // Resumen
+        if (chartResumen) {
+            chartResumen.data.datasets[0].data = [
+                Math.round(17015 * factor),
+                Math.round(16673 * factorG),
+                0, 0
+            ];
+            chartResumen.data.datasets[1].data = [
+                datos.coladas,
+                datos.galletas,
+                datos.coches,
+                datos.zapatos
+            ];
+            chartResumen.update();
+        }
+    }
+
+    function restaurarGraficos() {
+        if (chartColadas) {
+            chartColadas.data.datasets[0].data = coladasQuito['2025'];
+            chartColadas.data.datasets[1].data = coladasQuito['2026'];
+            chartColadas.update();
+        }
+        if (chartGalletas) {
+            chartGalletas.data.datasets[0].data = galletasQuito['2025'];
+            chartGalletas.data.datasets[1].data = galletasQuito['2026'];
+            chartGalletas.update();
+        }
+        if (chartResumen) {
+            chartResumen.data.datasets[0].data = resumenQuito['2025'];
+            chartResumen.data.datasets[1].data = resumenQuito['2026'];
+            chartResumen.update();
+        }
+    }
+
+    function generarTabla() {
+        const tbody = document.getElementById('tablaBody');
+        if (!tbody) return;
+        const ordenadas = Object.entries(ayudasPorProvincia).sort((a, b) => b[1] - a[1]);
+        const total = Object.values(ayudasPorProvincia).reduce((a,b)=>a+b,0);
+        let html = '';
+        for (const [prov, valor] of ordenadas) {
+            let nombreMostrar = prov === 'Santo Domingo de los Tsáchilas' ? 'Sto. Domingo' : prov;
+            const intensidad = Math.min(1, valor / 18000);
+            const colorFondo = `rgba(219, 49, 9, ${intensidad * 0.25})`;
+            html += `<tr data-provincia="${prov}" onclick="aplicarFiltroProvincia('${prov}')" style="background:${colorFondo}; cursor:pointer;">
+                        <td style="font-weight:600;">${nombreMostrar}</td>
+                        <td style="text-align:center; font-weight:bold;">${valor.toLocaleString()}</td>
+                     </tr>`;
+        }
+        html += `<tr class="total-row"><td style="text-align:center; font-weight:800;">TOTAL NACIONAL</td><td style="text-align:center; font-weight:800;">${total.toLocaleString()}</td></tr>`;
+        tbody.innerHTML = html;
+        
+        const select = document.getElementById('buscadorProvincia');
+        if (select) {
+            select.innerHTML = '<option value="">🔍 Buscar provincia...</option>' +
+                ordenadas.map(([p, v]) => `<option value="${p}">${p === 'Santo Domingo de los Tsáchilas' ? 'Sto. Domingo' : p} (${v.toLocaleString()})</option>`).join('');
+        }
+    }
+
+    // ========== GRÁFICOS ==========
+    function initChartColadas() {
+        const ctx = document.getElementById('chartColadas').getContext('2d');
+        chartColadas = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: coladasQuito.labels,
+                datasets: [
+                    {
+                        label: 'Coladas 2025',
+                        data: coladasQuito['2025'],
+                        backgroundColor: 'rgba(125, 120, 119, 0.8)',
+                        borderRadius: 6,
+                        barPercentage: 0.35,
+                        datalabels: { color: '#000000', font: { weight: 'bold', size: 10 }, anchor: 'end', align: 'top', formatter: (v) => v.toLocaleString() }
+                    },
+                    {
+                        label: 'Coladas 2026',
+                        data: coladasQuito['2026'],
+                        backgroundColor: '#DB3109',
+                        borderRadius: 6,
+                        barPercentage: 0.35,
+                        datalabels: { color: '#000000', font: { weight: 'bold', size: 10 }, anchor: 'end', align: 'top', formatter: (v) => v.toLocaleString() }
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toLocaleString()}` } },
+                    legend: { position: 'top', labels: { font: { size: 11 } } },
+                    datalabels: { display: true }
+                },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Cantidad de Coladas', color: '#7D7877' } }
+                }
+            }
+        });
+    }
+
+    function initChartGalletas() {
+        const ctx = document.getElementById('chartGalletas').getContext('2d');
+        chartGalletas = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: galletasQuito.labels,
+                datasets: [
+                    {
+                        label: 'Galletas 2025',
+                        data: galletasQuito['2025'],
+                        backgroundColor: 'rgba(125, 120, 119, 0.8)',
+                        borderRadius: 6,
+                        barPercentage: 0.35,
+                        datalabels: { color: '#000000', font: { weight: 'bold', size: 10 }, anchor: 'end', align: 'top', formatter: (v) => v.toLocaleString() }
+                    },
+                    {
+                        label: 'Galletas 2026',
+                        data: galletasQuito['2026'],
+                        backgroundColor: '#DB3109',
+                        borderRadius: 6,
+                        barPercentage: 0.35,
+                        datalabels: { color: '#000000', font: { weight: 'bold', size: 10 }, anchor: 'end', align: 'top', formatter: (v) => v.toLocaleString() }
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toLocaleString()}` } },
+                    legend: { position: 'top', labels: { font: { size: 11 } } },
+                    datalabels: { display: true }
+                },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Cantidad de Galletas / Pan', color: '#7D7877' } }
+                }
+            }
+        });
+    }
+
+    function initChartResumen() {
+        const ctx = document.getElementById('chartResumen').getContext('2d');
+        chartResumen = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: resumenQuito.labels,
+                datasets: [
+                    {
+                        label: '2025',
+                        data: resumenQuito['2025'],
+                        backgroundColor: 'rgba(125, 120, 119, 0.8)',
+                        borderRadius: 6,
+                        barPercentage: 0.4,
+                        datalabels: { color: '#000000', font: { weight: 'bold', size: 10 }, anchor: 'end', align: 'top', formatter: (v) => v.toLocaleString() }
+                    },
+                    {
+                        label: '2026',
+                        data: resumenQuito['2026'],
+                        backgroundColor: '#DB3109',
+                        borderRadius: 6,
+                        barPercentage: 0.4,
+                        datalabels: { color: '#000000', font: { weight: 'bold', size: 10 }, anchor: 'end', align: 'top', formatter: (v) => v.toLocaleString() }
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toLocaleString()}` } },
+                    legend: { position: 'top', labels: { font: { size: 11 } } },
+                    datalabels: { display: true }
+                },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Cantidad Total', color: '#7D7877' } }
+                }
+            }
+        });
+    }
+
+    // ========== TABS ==========
+    function setupTabs() {
+        const tabs = document.querySelectorAll('.tab-btn');
+        const canvasColadas = document.getElementById('chartColadas');
+        const canvasGalletas = document.getElementById('chartGalletas');
+        const canvasResumen = document.getElementById('chartResumen');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.getAttribute('data-tab');
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                canvasColadas.style.display = 'none';
+                canvasGalletas.style.display = 'none';
+                canvasResumen.style.display = 'none';
+                
+                if (targetTab === 'tab1') {
+                    canvasColadas.style.display = 'block';
+                    if (chartColadas) chartColadas.update();
+                } else if (targetTab === 'tab2') {
+                    canvasGalletas.style.display = 'block';
+                    if (chartGalletas) chartGalletas.update();
+                } else if (targetTab === 'tab3') {
+                    canvasResumen.style.display = 'block';
+                    if (chartResumen) chartResumen.update();
+                }
+            });
+        });
+    }
+
+    // ========== INICIALIZACIÓN ==========
+    document.addEventListener('DOMContentLoaded', () => {
+        initMap();
+        generarTabla();
+        initChartColadas();
+        initChartGalletas();
+        initChartResumen();
+        setupTabs();
+
+        // Event listener para el buscador
+        document.getElementById('btnBuscar').addEventListener('click', () => {
+            const prov = document.getElementById('buscadorProvincia').value;
+            if (prov && marcadores[prov]) {
+                aplicarFiltroProvincia(prov);
+            }
+        });
+
+        // Event listener para Enter en el select
+        document.getElementById('buscadorProvincia').addEventListener('change', function() {
+            const prov = this.value;
+            if (prov && marcadores[prov]) {
+                aplicarFiltroProvincia(prov);
+            }
+        });
+
+        document.getElementById('btnInicio').addEventListener('click', regresarInicio);
+        document.getElementById('btnLimpiarFiltro').addEventListener('click', limpiarFiltro);
+        document.getElementById('btnRegresar').addEventListener('click', () => { history.back(); });
+        
+        window.aplicarFiltroProvincia = aplicarFiltroProvincia;
+        window.limpiarFiltro = limpiarFiltro;
+    });
+</script>
+</body>
+</html>
