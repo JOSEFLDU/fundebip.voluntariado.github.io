@@ -284,6 +284,30 @@ function initCarouselSystem() {
             "img/eventos/02_marzo.jpeg",
             "img/eventos/madre.jpeg",
             "img/eventos/niño.jpeg"
+        ],
+        vulnerable: [
+            "img/voluntariado/soraya/carusel/vulnerables/vul1.jpeg",
+            "img/voluntariado/soraya/carusel/vulnerables/vul2.jpeg",
+            "img/voluntariado/soraya/carusel/vulnerables/vul3.jpeg",
+            "img/voluntariado/soraya/carusel/vulnerables/vul4.jpeg",
+            "img/voluntariado/soraya/carusel/vulnerables/vul5.jpeg",
+            "img/voluntariado/soraya/carusel/vulnerables/vul6.jpeg"
+        ],
+        apoyo: [
+            "img/voluntariado/soraya/carusel/apoyo/apoy1.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy2.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy3.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy4.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy5.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy6.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy7.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy8.jpeg"
+        ],
+         campañas: [
+            "img/voluntariado/soraya/carusel/campañas/camp1.jpeg",
+            "img/voluntariado/soraya/carusel/campañas/camp2.jpeg",
+            "img/voluntariado/soraya/carusel/campañas/camp3.jpeg",
+            "img/voluntariado/soraya/carusel/campañas/camp4.jpeg"
         ]
     };
     
