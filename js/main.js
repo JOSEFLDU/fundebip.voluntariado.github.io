@@ -291,7 +291,8 @@ function initCarouselSystem() {
             "img/voluntariado/soraya/carusel/vulnerables/vul3.jpeg",
             "img/voluntariado/soraya/carusel/vulnerables/vul4.jpeg",
             "img/voluntariado/soraya/carusel/vulnerables/vul5.jpeg",
-            "img/voluntariado/soraya/carusel/vulnerables/vul6.jpeg"
+            "img/voluntariado/soraya/carusel/vulnerables/vul6.jpeg",
+            "img/voluntariado/soraya/carusel/apoyo/apoy8.jpeg"
         ],
         apoyo: [
             "img/voluntariado/soraya/carusel/apoyo/apoy1.jpeg",
@@ -300,8 +301,8 @@ function initCarouselSystem() {
             "img/voluntariado/soraya/carusel/apoyo/apoy4.jpeg",
             "img/voluntariado/soraya/carusel/apoyo/apoy5.jpeg",
             "img/voluntariado/soraya/carusel/apoyo/apoy6.jpeg",
-            "img/voluntariado/soraya/carusel/apoyo/apoy7.jpeg",
-            "img/voluntariado/soraya/carusel/apoyo/apoy8.jpeg"
+            "img/voluntariado/soraya/carusel/apoyo/apoy7.jpeg"
+            
         ],
          campañas: [
             "img/voluntariado/soraya/carusel/campañas/camp1.jpeg",
