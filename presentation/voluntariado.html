@@ -249,6 +249,7 @@
             text-align: center;
             box-shadow: var(--shadow-sm);
             border: 1px solid #eee;
+            transition: all 0.3s ease;
         }
         .presupuesto-label { font-size: 8px; font-weight: 700; color: var(--fundebip-gray); }
         .presupuesto-valor { font-size: 13px; font-weight: 800; }
@@ -258,6 +259,104 @@
             width: 48%;
             height: 100%;
             border-radius: 40px;
+            transition: width 0.5s ease;
+        }
+
+        /* NUEVAS CLASES PARA TABS Y FILTRADO */
+        .detail-tabs {
+            display: flex;
+            background: #f1f3f5;
+            border-bottom: 2px solid rgba(125,120,119,0.2);
+            padding: 0 10px;
+            gap: 4px;
+            border-radius: 16px 16px 0 0;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .detail-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--fundebip-gray-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .detail-tab-btn.active {
+            color: var(--fundebip-red);
+            border-bottom-color: var(--fundebip-red);
+        }
+        .detail-tab-btn:hover:not(.active) {
+            color: var(--fundebip-red-dark);
+            background: rgba(219,49,9,0.05);
+            border-radius: 8px 8px 0 0;
+        }
+        .active-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff3f0;
+            border: 1px solid #ffccbe;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--fundebip-red-dark);
+            margin: 10px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-clear-filter {
+            background: var(--fundebip-red);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-clear-filter:hover {
+            background: var(--fundebip-red-dark);
+        }
+        .col-quito, .col-gye {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .col-quito:hover, .col-gye:hover {
+            background-color: rgba(219,49,9,0.1) !important;
+        }
+        .th-filter:hover {
+            background: rgba(219,49,9,0.2) !important;
+            color: var(--fundebip-red) !important;
+        }
+        .column-highlight {
+            background-color: rgba(219, 49, 9, 0.08) !important;
+            font-weight: 800 !important;
+        }
+        table td.column-highlight {
+            border-left: 2px solid rgba(219, 49, 9, 0.15);
+            border-right: 2px solid rgba(219, 49, 9, 0.15);
+        }
+        .column-dimmed {
+            opacity: 0.35;
+            filter: grayscale(0.6);
+        }
+        .kpi-dimmed {
+            opacity: 0.35;
+            filter: grayscale(0.5);
+            transform: scale(0.95);
+        }
+        .kpi-highlight {
+            border-top: 5px solid #2E7D32 !important;
+            box-shadow: 0 10px 20px rgba(46,125,50,0.15);
         }
 
         @media (max-width: 1200px) {
@@ -286,12 +385,36 @@
 
     <!-- KPI -->
     <div class="kpi-superior">
-        <div class="kpi-superior-card"><div class="kpi-superior-label">COLADAS QUITO</div><div class="kpi-superior-valor">18.769</div><div class="kpi-superior-sub">Ene - Jun 2026</div></div>
-        <div class="kpi-superior-card"><div class="kpi-superior-label">GALLETAS QUITO</div><div class="kpi-superior-valor">17.655</div><div class="kpi-superior-sub">Pan / Galletas</div></div>
-        <div class="kpi-superior-card"><div class="kpi-superior-label">COLADAS GYE</div><div class="kpi-superior-valor">6.700</div><div class="kpi-superior-sub">Ene - Jun 2026</div></div>
-        <div class="kpi-superior-card"><div class="kpi-superior-label">GALLETAS GYE</div><div class="kpi-superior-valor">6.700</div><div class="kpi-superior-sub">Pan / Galletas</div></div>
-        <div class="kpi-superior-card"><div class="kpi-superior-label">PRESENTES COCHES</div><div class="kpi-superior-valor">185</div><div class="kpi-superior-sub">Quito + Guayaquil</div></div>
-        <div class="kpi-superior-card"><div class="kpi-superior-label">PRESENTES ZAPATOS</div><div class="kpi-superior-valor">57</div><div class="kpi-superior-sub">Quito + Guayaquil</div></div>
+        <div class="kpi-superior-card" id="kpi-coladas-uio">
+            <div class="kpi-superior-label">COLADAS QUITO</div>
+            <div class="kpi-superior-valor">18.769</div>
+            <div class="kpi-superior-sub">Ene - Jun 2026</div>
+        </div>
+        <div class="kpi-superior-card" id="kpi-galletas-uio">
+            <div class="kpi-superior-label">GALLETAS QUITO</div>
+            <div class="kpi-superior-valor">17.655</div>
+            <div class="kpi-superior-sub">Pan / Galletas</div>
+        </div>
+        <div class="kpi-superior-card" id="kpi-coladas-gye">
+            <div class="kpi-superior-label">COLADAS GYE</div>
+            <div class="kpi-superior-valor">6.700</div>
+            <div class="kpi-superior-sub">Ene - Jun 2026</div>
+        </div>
+        <div class="kpi-superior-card" id="kpi-galletas-gye">
+            <div class="kpi-superior-label">GALLETAS GYE</div>
+            <div class="kpi-superior-valor">6.700</div>
+            <div class="kpi-superior-sub">Pan / Galletas</div>
+        </div>
+        <div class="kpi-superior-card" id="kpi-presentes-coches">
+            <div class="kpi-superior-label">PRESENTES COCHES</div>
+            <div class="kpi-superior-valor" id="val-presentes-coches">185</div>
+            <div class="kpi-superior-sub" id="sub-presentes-coches">Quito + Guayaquil</div>
+        </div>
+        <div class="kpi-superior-card" id="kpi-presentes-zapatos">
+            <div class="kpi-superior-label">PRESENTES ZAPATOS</div>
+            <div class="kpi-superior-valor" id="val-presentes-zapatos">57</div>
+            <div class="kpi-superior-sub" id="sub-presentes-zapatos">Quito + Guayaquil</div>
+        </div>
     </div>
 
     <!-- MAIN LAYOUT -->
@@ -310,59 +433,154 @@
             <div class="footer"><i class="fas fa-map-pin"></i> Quito · Guayaquil · Voluntariado FUNDEBIP</div>
         </div>
 
-        <!-- PANEL 2: TABLAS -->
+        <!-- PANEL 2: TABLAS (CON PESTAÑAS) -->
         <div class="panel">
             <div class="panel-header">
                 <h2><i class="fas fa-list-check"></i> DETALLE DE ACTIVIDADES</h2>
             </div>
-            <div class="panel-body">
-                <!-- Presupuesto -->
-                <div class="ejecucion-section">
-                    <div class="ejecucion-title"><i class="fas fa-hand-holding-heart"></i> EJECUCIÓN PRESUPUESTARIA</div>
-                    <div class="presupuesto-grid">
-                        <div class="presupuesto-card"><div class="presupuesto-label">PRESUPUESTO</div><div class="presupuesto-valor">$17.041,20</div></div>
-                        <div class="presupuesto-card"><div class="presupuesto-label">EJECUTADO</div><div class="presupuesto-valor" style="color:#DB3109;">$8.158,13</div></div>
-                        <div class="presupuesto-card"><div class="presupuesto-label">% EJECUCIÓN</div><div class="presupuesto-valor" style="color:#F5A623;">48%</div></div>
-                        <div class="presupuesto-card"><div class="presupuesto-label">POR EJECUTAR</div><div class="presupuesto-valor" style="color:#2E7D32;">$8.883,07</div></div>
-                    </div>
-                    <div class="progress-bar-bg"><div class="progress-fill" style="width: 48%;"></div></div>
-                    <div style="text-align: center; font-size: 9px; margin-top: 4px;">$8.158,13 de $17.041,20</div>
+            
+            <!-- Barra de Filtro Activo -->
+            <div id="activeFilterBar" class="active-filter-bar" style="display: none;">
+                <span><i class="fas fa-filter"></i> Filtro activo: <strong id="activeFilterName">Ninguno</strong></span>
+                <button class="btn-clear-filter" id="btnClearFilter"><i class="fas fa-times"></i> Limpiar Filtro</button>
+            </div>
+
+            <div class="panel-body" style="padding-top: 10px;">
+                <!-- Pestañas -->
+                <div class="detail-tabs">
+                    <button class="detail-tab-btn active" data-tab="tab-ejecucion"><i class="fas fa-hand-holding-dollar"></i> Ejecución & Cantidades</button>
+                    <button class="detail-tab-btn" data-tab="tab-realizados"><i class="fas fa-calendar-check"></i> Eventos Realizados</button>
+                    <button class="detail-tab-btn" data-tab="tab-planificados"><i class="fas fa-calendar-alt"></i> Planificación PAP</button>
                 </div>
 
-                <!-- Tabla Comparativa -->
-                <h3 style="font-size:0.7rem; font-weight:700; margin:12px 0 8px 0; border-left:4px solid var(--fundebip-red); padding-left:10px;">
-                    <i class="fas fa-city"></i> COMPARATIVO QUITO - GUAYAQUIL
-                </h3>
-                <table>
-                    <thead><tr><th>CONCEPTO</th><th style="text-align:center">QUITO</th><th style="text-align:center">GUAYAQUIL</th><th style="text-align:center">TOTAL</th></tr></thead>
-                    <tbody>
-                        <tr><td>Coladas</td><td class="text-center fw-bold">18.769</td><td class="text-center fw-bold">6.700</td><td class="text-center fw-bold">25.469</td></tr>
-                        <tr><td>Galletas / Pan</td><td class="text-center fw-bold">17.655</td><td class="text-center fw-bold">6.700</td><td class="text-center fw-bold">24.355</td></tr>
-                        <tr><td>Presentes (Coches)</td><td class="text-center fw-bold">71</td><td class="text-center fw-bold">114</td><td class="text-center fw-bold">185</td></tr>
-                        <tr><td>Presentes (Zapatos)</td><td class="text-center fw-bold">46</td><td class="text-center fw-bold">11</td><td class="text-center fw-bold">57</td></tr>
-                        <tr class="total-row"><td>TOTALES</td><td class="text-center fw-bold">36.541</td><td class="text-center fw-bold">13.525</td><td class="text-center fw-bold">50.066</td></tr>
-                    </tbody>
-                </table>
+                <!-- CONTENIDO PESTAÑA 1: EJECUCIÓN GENERAL -->
+                <div id="tab-ejecucion" class="tab-content" style="display: block;">
+                    <!-- Presupuesto -->
+                    <div class="ejecucion-section">
+                        <div class="ejecucion-title"><i class="fas fa-hand-holding-heart"></i> EJECUCIÓN PRESUPUESTARIA (PAP)</div>
+                        <div class="presupuesto-grid">
+                            <div class="presupuesto-card" id="presupuesto-total-card">
+                                <div class="presupuesto-label">PRESUPUESTO</div>
+                                <div class="presupuesto-valor" id="presupuesto-total-val">$17.041,20</div>
+                            </div>
+                            <div class="presupuesto-card" id="presupuesto-ejecutado-card">
+                                <div class="presupuesto-label">EJECUTADO</div>
+                                <div class="presupuesto-valor" style="color:#DB3109;" id="presupuesto-ejecutado-val">$8.158,13</div>
+                            </div>
+                            <div class="presupuesto-card" id="presupuesto-porcentaje-card">
+                                <div class="presupuesto-label">% EJECUCIÓN</div>
+                                <div class="presupuesto-valor" style="color:#F5A623;" id="presupuesto-porcentaje-val">48%</div>
+                            </div>
+                            <div class="presupuesto-card" id="presupuesto-restante-card">
+                                <div class="presupuesto-label">POR EJECUTAR</div>
+                                <div class="presupuesto-valor" style="color:#2E7D32;" id="presupuesto-restante-val">$8.883,07</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar-bg"><div class="progress-fill" id="presupuesto-progress-fill" style="width: 48%;"></div></div>
+                        <div style="text-align: center; font-size: 9px; margin-top: 4px;" id="presupuesto-text-detail">$8.158,13 de $17.041,20</div>
+                    </div>
 
-                <!-- Tabla de Eventos -->
-                <h3 style="font-size:0.7rem; font-weight:700; margin:16px 0 8px 0; border-left:4px solid var(--fundebip-red); padding-left:10px;">
-                    <i class="fas fa-calendar-check"></i> EVENTOS REALIZADOS
-                </h3>
-                <table>
-                    <thead><tr><th>MES</th><th>EVENTO</th><th style="text-align:center">QUITO</th><th style="text-align:center">GYE</th></tr></thead>
-                    <tbody>
-                        <tr><td>FEB</td><td>Día del Médico</td><td class="text-center">$125</td><td class="text-center">$125</td></tr>
-                        <tr><td>FEB</td><td>Día del Amor y Amistad</td><td class="text-center">$30*</td><td class="text-center">$30*</td></tr>
-                        <tr><td>MAR</td><td>Día del Policía</td><td class="text-center">$26,09</td><td class="text-center">$17,39</td></tr>
-                        <tr><td>MAR</td><td>Día de la Mujer</td><td class="text-center">$49,44</td><td class="text-center">$25,83</td></tr>
-                        <tr><td>MAY</td><td>Día de las Enfermeras</td><td class="text-center">$213,75</td><td class="text-center">$100</td></tr>
-                        <tr><td>MAY</td><td>Día de la Madre</td><td class="text-center">$114</td><td class="text-center">$70</td></tr>
-                        <tr><td>JUN</td><td>Día del Niño</td><td class="text-center">$780</td><td class="text-center">$27,55</td></tr>
-                        <tr><td>JUN</td><td>Día del Padre</td><td class="text-center">$119,06</td><td class="text-center">$141,68</td></tr>
-                        <tr class="total-row"><td colspan="2"><strong>TOTAL EVENTOS</strong></td><td class="text-center"><strong>$1.457,34</strong></td><td class="text-center"><strong>$537,45</strong></td></tr>
-                    </tbody>
-                </table>
-                <div style="font-size:8px; color:#7D7877; margin-top:4px;">* Autogestión</div>
+                    <!-- Tabla Comparativa -->
+                    <h3 style="font-size:0.7rem; font-weight:700; margin:12px 0 8px 0; border-left:4px solid var(--fundebip-red); padding-left:10px;">
+                        <i class="fas fa-city"></i> COMPARATIVO DE CANTIDADES <span style="font-size:8px; font-weight:normal; color:var(--fundebip-gray-dark);">(Clic en Quito/Guayaquil para filtrar)</span>
+                    </h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CONCEPTO</th>
+                                <th style="text-align:center; cursor:pointer;" class="th-filter col-quito" title="Clic para filtrar Quito">QUITO <i class="fas fa-filter" style="font-size:6px; opacity:0.7;"></i></th>
+                                <th style="text-align:center; cursor:pointer;" class="th-filter col-gye" title="Clic para filtrar Guayaquil">GUAYAQUIL <i class="fas fa-filter" style="font-size:6px; opacity:0.7;"></i></th>
+                                <th style="text-align:center">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Coladas</td><td class="text-center fw-bold col-quito">18.769</td><td class="text-center fw-bold col-gye">6.700</td><td class="text-center fw-bold">25.469</td></tr>
+                            <tr><td>Galletas / Pan</td><td class="text-center fw-bold col-quito">17.655</td><td class="text-center fw-bold col-gye">6.700</td><td class="text-center fw-bold">24.355</td></tr>
+                            <tr><td>Presentes (Coches)</td><td class="text-center fw-bold col-quito">71</td><td class="text-center fw-bold col-gye">114</td><td class="text-center fw-bold">185</td></tr>
+                            <tr><td>Presentes (Zapatos)</td><td class="text-center fw-bold col-quito">46</td><td class="text-center fw-bold col-gye">11</td><td class="text-center fw-bold">57</td></tr>
+                            <tr class="total-row"><td>TOTALES</td><td class="text-center fw-bold col-quito">36.541</td><td class="text-center fw-bold col-gye">13.525</td><td class="text-center fw-bold">50.066</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- CONTENIDO PESTAÑA 2: EVENTOS REALIZADOS -->
+                <div id="tab-realizados" class="tab-content" style="display: none;">
+                    <h3 style="font-size:0.7rem; font-weight:700; margin:0 0 8px 0; border-left:4px solid var(--fundebip-red); padding-left:10px;">
+                        <i class="fas fa-calendar-check"></i> EVENTOS REALIZADOS <span style="font-size:8px; font-weight:normal; color:var(--fundebip-gray-dark);">(Clic en columnas para filtrar)</span>
+                    </h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MES</th>
+                                <th>EVENTO</th>
+                                <th style="text-align:center; cursor:pointer;" class="th-filter col-quito" title="Clic para filtrar Quito">QUITO <i class="fas fa-filter" style="font-size:6px; opacity:0.7;"></i></th>
+                                <th style="text-align:center; cursor:pointer;" class="th-filter col-gye" title="Clic para filtrar Guayaquil">GYE <i class="fas fa-filter" style="font-size:6px; opacity:0.7;"></i></th>
+                                <th style="text-align:center">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>FEB</td><td>Día del Médico</td><td class="text-center col-quito">$125,00</td><td class="text-center col-gye">$125,00</td><td class="text-center fw-bold">$250,00</td></tr>
+                            <tr><td>MAR</td><td>Día del Policía</td><td class="text-center col-quito">$26,09</td><td class="text-center col-gye">$17,39</td><td class="text-center fw-bold">$43,48</td></tr>
+                            <tr><td>MAR</td><td>Día de la Mujer</td><td class="text-center col-quito">$34,44</td><td class="text-center col-gye">$25,83</td><td class="text-center fw-bold">$60,27</td></tr>
+                            <tr><td>MAY</td><td>Día de las Enfermeras</td><td class="text-center col-quito">$170,00</td><td class="text-center col-gye">$100,00</td><td class="text-center fw-bold">$270,00</td></tr>
+                            <tr><td>MAY</td><td>Día de la Madre</td><td class="text-center col-quito">$84,00</td><td class="text-center col-gye">$70,00</td><td class="text-center fw-bold">$154,00</td></tr>
+                            <tr><td>JUN</td><td>Día del Niño</td><td class="text-center col-quito">$225,00</td><td class="text-center col-gye">$27,55</td><td class="text-center fw-bold">$252,55</td></tr>
+                            <tr><td>JUN</td><td>Día del Padre</td><td class="text-center col-quito">$119,06</td><td class="text-center col-gye">$141,68</td><td class="text-center fw-bold">$260,74</td></tr>
+                            <tr style="background-color:rgba(125,120,119,0.05); font-style: italic;">
+                                <td colspan="2"><strong>Autogestión (Suma unificada)*</strong></td>
+                                <td class="text-center col-quito" style="font-weight:700;">$1.667,75</td>
+                                <td class="text-center col-gye" style="font-weight:700;">$30,00</td>
+                                <td class="text-center fw-bold" style="color:var(--fundebip-red-dark);">$1.697,75</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="2"><strong>TOTALES</strong></td>
+                                <td class="text-center col-quito"><strong>$2.451,34</strong></td>
+                                <td class="text-center col-gye"><strong>$537,45</strong></td>
+                                <td class="text-center"><strong>$2.988,79</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size:8.5px; color:#7D7877; margin-top:6px; line-height:1.2;">
+                        * <strong>Autogestión unificada:</strong> Suma todas las actividades autogestionadas del informe de gestión, tales como el Día del Amor y la Amistad, visitas a familias vulnerables ($911,00 total), entrega de alimentos perecibles ($50,00), campaña dental ($57,50) y charla Síndrome de Down ($17,50).
+                    </div>
+                </div>
+
+                <!-- CONTENIDO PESTAÑA 3: PLANIFICACIÓN PAP -->
+                <div id="tab-planificados" class="tab-content" style="display: none;">
+                    <h3 style="font-size:0.7rem; font-weight:700; margin:0 0 8px 0; border-left:4px solid var(--fundebip-red); padding-left:10px;">
+                        <i class="fas fa-calendar-alt"></i> PLANIFICACIÓN ANUAL PROGRAMADA (PAP) <span style="font-size:8px; font-weight:normal; color:var(--fundebip-gray-dark);">(Presupuesto Asignado)</span>
+                    </h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MES</th>
+                                <th>EVENTO PLANIFICADO</th>
+                                <th style="text-align:center; cursor:pointer;" class="th-filter col-quito" title="Clic para filtrar Quito">QUITO <i class="fas fa-filter" style="font-size:6px; opacity:0.7;"></i></th>
+                                <th style="text-align:center; cursor:pointer;" class="th-filter col-gye" title="Clic para filtrar Guayaquil">GYE <i class="fas fa-filter" style="font-size:6px; opacity:0.7;"></i></th>
+                                <th style="text-align:center">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>FEB</td><td>Día del Médico</td><td class="text-center col-quito">$125,00</td><td class="text-center col-gye">$125,00</td><td class="text-center fw-bold">$250,00</td></tr>
+                            <tr><td>FEB</td><td>Capacitación motivacional voluntariado</td><td class="text-center col-quito">$304,20</td><td class="text-center col-gye">$105,00</td><td class="text-center fw-bold">$409,20</td></tr>
+                            <tr><td>MAR</td><td>Día del Policía</td><td class="text-center col-quito">$26,09</td><td class="text-center col-gye">$17,39</td><td class="text-center fw-bold">$43,48</td></tr>
+                            <tr><td>MAR</td><td>Día de la Mujer</td><td class="text-center col-quito">$34,44</td><td class="text-center col-gye">$25,83</td><td class="text-center fw-bold">$60,27</td></tr>
+                            <tr><td>MAY</td><td>Día de las Enfermeras</td><td class="text-center col-quito">$170,00</td><td class="text-center col-gye">$100,00</td><td class="text-center fw-bold">$270,00</td></tr>
+                            <tr><td>MAY</td><td>Día de la Madre</td><td class="text-center col-quito">$84,00</td><td class="text-center col-gye">$70,00</td><td class="text-center fw-bold">$154,00</td></tr>
+                            <tr><td>JUN</td><td>Día del Niño</td><td class="text-center col-quito">$225,00</td><td class="text-center col-gye">$27,55</td><td class="text-center fw-bold">$252,55</td></tr>
+                            <tr><td>JUN</td><td>Día del Padre</td><td class="text-center col-quito">$119,06</td><td class="text-center col-gye">$141,68</td><td class="text-center fw-bold">$260,74</td></tr>
+                            <tr class="total-row">
+                                <td colspan="2"><strong>TOTAL PLANIFICADO PAP</strong></td>
+                                <td class="text-center col-quito"><strong>$1.087,79</strong></td>
+                                <td class="text-center col-gye"><strong>$612,45</strong></td>
+                                <td class="text-center"><strong>$1.700,24</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size:8.5px; color:#7D7877; margin-top:6px; line-height:1.2;">
+                        * <strong>Detalle PAP:</strong> Muestra la asignación de recursos aprobados en la planificación anual del voluntariado para cada evento formal de acuerdo al informe institucional.
+                    </div>
+                </div>
             </div>
             <div class="footer"><i class="fas fa-calendar-alt"></i> ENERO - JUNIO 2026 · VOLUNTARIADO FUNDEBIP</div>
         </div>
@@ -374,15 +592,17 @@
             </div>
             <div class="chart-tabs">
                 <button class="tab-btn active" data-tab="tab1"><i class="fas fa-chart-line"></i> Coladas</button>
-                <button class="tab-btn" data-tab="tab2"><i class="fas fa-chart-bar"></i> Galletas</button>
-                <button class="tab-btn" data-tab="tab3"><i class="fas fa-chart-pie"></i> Presentes</button>
+                <button class="tab-btn" data-tab="tab2"><i class="fas fa-chart-line"></i> Galletas</button>
+                <button class="tab-btn" data-tab="tab3"><i class="fas fa-chart-bar"></i> Presentes</button>
                 <button class="tab-btn" data-tab="tab4"><i class="fas fa-chart-simple"></i> Resumen</button>
+                <button class="tab-btn" data-tab="tab5"><i class="fas fa-chart-area"></i> Crecimiento</button>
             </div>
             <div class="chart-panel">
                 <canvas id="chartColadas" style="display: block;"></canvas>
                 <canvas id="chartGalletas" style="display: none;"></canvas>
                 <canvas id="chartPresentes" style="display: none;"></canvas>
                 <canvas id="chartResumen" style="display: none;"></canvas>
+                <canvas id="chartCrecimiento" style="display: none;"></canvas>
             </div>
             <div class="footer"><i class="fas fa-chart-simple"></i> Comparativo 2025 - 2026 · Quito vs Guayaquil</div>
         </div>
@@ -390,376 +610,466 @@
 </div>
 
 <script>
-    Chart.register(ChartDataLabels);
-    Chart.defaults.set('plugins.datalabels', {
-        font: { weight: 'bold', size: 10 },
-        anchor: 'end',
-        align: 'top',
-        offset: 4
-    });
+// ========== GLOBAL SCOPE ==========
+Chart.register(ChartDataLabels);
+Chart.defaults.set('plugins.datalabels', {
+    font: { weight: 'bold', size: 10 },
+    anchor: 'end',
+    align: 'top',
+    offset: 4
+});
 
-    // ========== DATOS DEL INFORME ==========
-    // Quito - Coladas 2025 vs 2026
-    const coladasQuito = {
-        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
-        '2025': [2202, 3338, 2471, 2791, 2929, 3284],
-        '2026': [2305, 2842, 4121, 3337, 2820, 3344]
-    };
-    const coladasGuayaquil = {
-        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
-        '2026': [900, 1000, 1300, 1200, 1100, 1200]
-    };
+// ========== DATOS DEL INFORME ==========
+var coladasQuito = {
+    labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+    '2025': [2202, 3338, 2471, 2791, 2929, 3284],
+    '2026': [2305, 2842, 4121, 3337, 2820, 3344]
+};
+var coladasGuayaquil = {
+    labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+    '2025': [0, 0, 0, 0, 0, 0],
+    '2026': [900, 1000, 1300, 1200, 1100, 1200]
+};
+var galletasQuito = {
+    labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+    '2025': [2262, 3108, 2403, 2728, 2883, 3289],
+    '2026': [2284, 2707, 3488, 2920, 2825, 3431]
+};
+var galletasGuayaquil = {
+    labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+    '2025': [0, 0, 0, 0, 0, 0],
+    '2026': [900, 1000, 1300, 1200, 1100, 1200]
+};
+var presentesQuito = {
+    coches: [11, 14, 15, 16, 8, 7],
+    zapatos: [10, 17, 1, 0, 10, 8]
+};
+var presentesGuayaquil = {
+    coches: [21, 26, 18, 15, 25, 9],
+    zapatos: [0, 0, 0, 0, 0, 11]
+};
 
-    const galletasQuito = {
-        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
-        '2025': [2262, 3108, 2403, 2728, 2883, 3289],
-        '2026': [2284, 2707, 3488, 2920, 2825, 3431]
-    };
-    const galletasGuayaquil = {
-        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
-        '2026': [900, 1000, 1300, 1200, 1100, 1200]
-    };
+// ========== MAPA ==========
+var ciudades = {
+    'Quito': { lat: -0.1807, lng: -78.4678, coladas: 18769, galletas: 17655, coches: 71, zapatos: 46 },
+    'Guayaquil': { lat: -2.1707, lng: -79.9224, coladas: 6700, galletas: 6700, coches: 114, zapatos: 11 }
+};
+var map, marcadores = {}, activeFilter = null;
+var chartColadas, chartGalletas, chartPresentes, chartResumen, chartCrecimiento;
 
-    const presentesQuito = {
-        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
-        coches: [11, 14, 15, 16, 8, 7],
-        zapatos: [10, 17, 1, 0, 10, 8]
-    };
-    const presentesGuayaquil = {
-        labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
-        coches: [21, 26, 18, 15, 25, 9],
-        zapatos: [0, 0, 0, 0, 0, 11]
-    };
+// ========== FILTRADO INTERACTIVO ==========
+function setFiltro(ciudad) {
+    console.log('[FILTRO] setFiltro llamado con:', ciudad);
+    activeFilter = ciudad;
 
-    // ========== MAPA ==========
-    const ciudades = {
-        'Quito': { lat: -0.1807, lng: -78.4678, coladas: 18769, galletas: 17655, coches: 71, zapatos: 46 },
-        'Guayaquil': { lat: -2.1707, lng: -79.9224, coladas: 6700, galletas: 6700, coches: 114, zapatos: 11 }
-    };
-    let map, marcadores = {};
-
-    function initMap() {
-        map = L.map('map').setView([-1.2, -79.0], 6.5);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap',
-            maxZoom: 12,
-            minZoom: 5
-        }).addTo(map);
-
-        // Cargar GeoJSON de provincias
-        const geojsonUrl = 'https://raw.githubusercontent.com/fgochez/Ecuador_shapefile/master/ecuador_provincias.geojson';
-        fetch(geojsonUrl)
-            .then(res => res.json())
-            .then(data => {
-                L.geoJSON(data, {
-                    style: { fillColor: '#e8e8e8', weight: 1, opacity: 0.6, color: '#7D7877', fillOpacity: 0.3 },
-                    onEachFeature: (feature, layer) => {
-                        let nombre = feature.properties.PROVINCIA || feature.properties.NAME_1;
-                        if (nombre === 'Pichincha' || nombre === 'Guayas') {
-                            layer.bindTooltip(`${nombre}`, { sticky: true, className: 'custom-tooltip' });
-                        }
-                    }
-                }).addTo(map);
-                agregarMarcadores();
-            })
-            .catch(() => agregarMarcadores());
-    }
-
-    function agregarMarcadores() {
-        const colores = { 'Quito': '#DB3109', 'Guayaquil': '#F5A623' };
-        for (const [ciudad, data] of Object.entries(ciudades)) {
-            const { lat, lng, coladas, galletas, coches, zapatos } = data;
-            const total = coladas + galletas + coches + zapatos;
-            const radius = Math.sqrt(total / 100) * 3 + 12;
-            
-            // Círculo
-            L.circleMarker([lat, lng], {
-                radius: radius,
-                fillColor: colores[ciudad],
-                color: '#3E3A39',
-                weight: 2,
-                fillOpacity: 0.85
-            }).addTo(map).bindTooltip(`${ciudad}: ${total.toLocaleString()} entregas`, { sticky: true, className: 'custom-tooltip' });
-
-            // Marcador con número
-            const icon = L.divIcon({
-                html: `<div style="font-weight:900; font-size:${total > 40000 ? '16px' : '13px'}; color:white; text-align:center; text-shadow: 0px 1px 3px rgba(0,0,0,0.5);">${total.toLocaleString()}</div>`,
-                iconSize: [radius * 1.8, radius * 1.8],
-                className: 'numero-marcador'
-            });
-            const marker = L.marker([lat, lng], { icon: icon });
-            marker.on('click', () => resaltarCiudad(ciudad));
-            marker.addTo(map);
-            marcadores[ciudad] = { marker, lat, lng, total };
+    // 1. Mapa
+    if (map) {
+        if (ciudad === 'Quito' || ciudad === 'Guayaquil') {
+            map.setView([ciudades[ciudad].lat, ciudades[ciudad].lng], 9);
+        } else {
+            map.setView([-1.2, -79.0], 6.5);
         }
     }
 
-    function resaltarCiudad(ciudad) {
-        if (marcadores[ciudad]) {
-            map.setView([marcadores[ciudad].lat, marcadores[ciudad].lng], 10);
+    // Selector de ciudad
+    var buscador = document.getElementById('buscadorCiudad');
+    if (buscador) buscador.value = (ciudad === 'Quito' || ciudad === 'Guayaquil') ? ciudad : '';
+
+    // Barra de filtro activo
+    var filterBar = document.getElementById('activeFilterBar');
+    var filterName = document.getElementById('activeFilterName');
+    if (filterBar && filterName) {
+        if (ciudad === 'Quito' || ciudad === 'Guayaquil') {
+            filterBar.style.display = 'flex';
+            filterName.innerText = ciudad;
+        } else {
+            filterBar.style.display = 'none';
+            filterName.innerText = 'Ninguno';
+            ciudad = null;
         }
-        document.querySelectorAll('#tablaCiudades tr').forEach(row => {
-            row.classList.remove('seleccionada');
-            if (row.getAttribute('data-ciudad') === ciudad) row.classList.add('seleccionada');
-        });
+    } else {
+        if (ciudad !== 'Quito' && ciudad !== 'Guayaquil') ciudad = null;
     }
 
-    function regresarInicio() {
-        map.setView([-1.2, -79.0], 6.5);
-        document.querySelectorAll('#tablaCiudades tr').forEach(row => row.classList.remove('seleccionada'));
-        document.getElementById('buscadorCiudad').value = '';
+    // 2. Marcadores del mapa
+    for (var name in marcadores) {
+        if (!marcadores.hasOwnProperty(name)) continue;
+        var mo = marcadores[name];
+        if (!mo.circle) continue;
+        if (ciudad === null) {
+            mo.circle.setStyle({ fillColor: name === 'Quito' ? '#DB3109' : '#F5A623', fillOpacity: 0.85, weight: 2, color: '#3E3A39' });
+        } else if (name === ciudad) {
+            mo.circle.setStyle({ fillColor: '#2E7D32', fillOpacity: 1.0, weight: 4, color: '#FFFFFF' });
+        } else {
+            mo.circle.setStyle({ fillOpacity: 0.2, weight: 1, color: '#7D7877' });
+        }
     }
 
-    // ========== GRÁFICOS ==========
-    let chartColadas, chartGalletas, chartPresentes, chartResumen;
-
-    function initChartColadas() {
-        const ctx = document.getElementById('chartColadas').getContext('2d');
-        chartColadas = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: coladasQuito.labels,
-                datasets: [
-                    {
-                        label: 'Quito 2025',
-                        data: coladasQuito['2025'],
-                        backgroundColor: 'rgba(125, 120, 119, 0.6)',
-                        borderRadius: 4,
-                        barPercentage: 0.22,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v.toLocaleString() }
-                    },
-                    {
-                        label: 'Quito 2026',
-                        data: coladasQuito['2026'],
-                        backgroundColor: '#DB3109',
-                        borderRadius: 4,
-                        barPercentage: 0.22,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v.toLocaleString() }
-                    },
-                    {
-                        label: 'Guayaquil 2026',
-                        data: coladasGuayaquil['2026'],
-                        backgroundColor: '#F5A623',
-                        borderRadius: 4,
-                        barPercentage: 0.22,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v.toLocaleString() }
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toLocaleString()}` } },
-                    legend: { position: 'top', labels: { font: { size: 9 } } },
-                    datalabels: { display: true }
-                },
-                scales: {
-                    y: { beginAtZero: true, title: { display: true, text: 'Cantidad', color: '#7D7877', font: { size: 9 } } }
-                }
-            }
-        });
-    }
-
-    function initChartGalletas() {
-        const ctx = document.getElementById('chartGalletas').getContext('2d');
-        chartGalletas = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: galletasQuito.labels,
-                datasets: [
-                    {
-                        label: 'Quito 2025',
-                        data: galletasQuito['2025'],
-                        backgroundColor: 'rgba(125, 120, 119, 0.6)',
-                        borderRadius: 4,
-                        barPercentage: 0.22,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v.toLocaleString() }
-                    },
-                    {
-                        label: 'Quito 2026',
-                        data: galletasQuito['2026'],
-                        backgroundColor: '#DB3109',
-                        borderRadius: 4,
-                        barPercentage: 0.22,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v.toLocaleString() }
-                    },
-                    {
-                        label: 'Guayaquil 2026',
-                        data: galletasGuayaquil['2026'],
-                        backgroundColor: '#F5A623',
-                        borderRadius: 4,
-                        barPercentage: 0.22,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v.toLocaleString() }
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toLocaleString()}` } },
-                    legend: { position: 'top', labels: { font: { size: 9 } } },
-                    datalabels: { display: true }
-                },
-                scales: {
-                    y: { beginAtZero: true, title: { display: true, text: 'Cantidad', color: '#7D7877', font: { size: 9 } } }
-                }
-            }
-        });
-    }
-
-    function initChartPresentes() {
-        const ctx = document.getElementById('chartPresentes').getContext('2d');
-        chartPresentes = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
-                datasets: [
-                    {
-                        label: 'Coches Quito',
-                        data: presentesQuito.coches,
-                        backgroundColor: '#DB3109',
-                        borderRadius: 4,
-                        barPercentage: 0.2,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v }
-                    },
-                    {
-                        label: 'Coches Guayaquil',
-                        data: presentesGuayaquil.coches,
-                        backgroundColor: '#F5A623',
-                        borderRadius: 4,
-                        barPercentage: 0.2,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v }
-                    },
-                    {
-                        label: 'Zapatos Quito',
-                        data: presentesQuito.zapatos,
-                        backgroundColor: '#7D7877',
-                        borderRadius: 4,
-                        barPercentage: 0.2,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v }
-                    },
-                    {
-                        label: 'Zapatos Guayaquil',
-                        data: presentesGuayaquil.zapatos,
-                        backgroundColor: '#5D5A59',
-                        borderRadius: 4,
-                        barPercentage: 0.2,
-                        datalabels: { color: '#000', font: { size: 8 }, formatter: (v) => v }
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}` } },
-                    legend: { position: 'top', labels: { font: { size: 8 } } },
-                    datalabels: { display: true }
-                },
-                scales: {
-                    y: { beginAtZero: true, title: { display: true, text: 'Cantidad', color: '#7D7877', font: { size: 9 } } }
-                }
-            }
-        });
-    }
-
-    function initChartResumen() {
-        const ctx = document.getElementById('chartResumen').getContext('2d');
-        chartResumen = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Coladas', 'Galletas/Pan', 'Coches', 'Zapatos'],
-                datasets: [
-                    {
-                        label: 'Quito',
-                        data: [18769, 17655, 71, 46],
-                        backgroundColor: '#DB3109',
-                        borderRadius: 4,
-                        barPercentage: 0.4,
-                        datalabels: { color: '#000', font: { size: 9 }, formatter: (v) => v.toLocaleString() }
-                    },
-                    {
-                        label: 'Guayaquil',
-                        data: [6700, 6700, 114, 11],
-                        backgroundColor: '#F5A623',
-                        borderRadius: 4,
-                        barPercentage: 0.4,
-                        datalabels: { color: '#000', font: { size: 9 }, formatter: (v) => v.toLocaleString() }
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toLocaleString()}` } },
-                    legend: { position: 'top', labels: { font: { size: 9 } } },
-                    datalabels: { display: true }
-                },
-                scales: {
-                    y: { beginAtZero: true, title: { display: true, text: 'Cantidad Total', color: '#7D7877', font: { size: 9 } } }
-                }
-            }
-        });
-    }
-
-    // ========== TABS ==========
-    function setupTabs() {
-        const tabs = document.querySelectorAll('.tab-btn');
-        const canvasColadas = document.getElementById('chartColadas');
-        const canvasGalletas = document.getElementById('chartGalletas');
-        const canvasPresentes = document.getElementById('chartPresentes');
-        const canvasResumen = document.getElementById('chartResumen');
-        const charts = [chartColadas, chartGalletas, chartPresentes, chartResumen];
-        
-        tabs.forEach((tab, index) => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                
-                canvasColadas.style.display = 'none';
-                canvasGalletas.style.display = 'none';
-                canvasPresentes.style.display = 'none';
-                canvasResumen.style.display = 'none';
-                
-                const targets = [canvasColadas, canvasGalletas, canvasPresentes, canvasResumen];
-                targets[index].style.display = 'block';
-                if (charts[index]) charts[index].update();
-            });
-        });
-    }
-
-    // ========== INICIALIZACIÓN ==========
-    document.addEventListener('DOMContentLoaded', () => {
-        initMap();
-        
-        // Poblar select de ciudades
-        const select = document.getElementById('buscadorCiudad');
-        select.innerHTML = '<option value="">🔍 Buscar ciudad...</option>' +
-            Object.keys(ciudades).map(c => `<option value="${c}">${c}</option>`).join('');
-
-        // Eventos del mapa
-        document.getElementById('btnBuscar').addEventListener('click', () => {
-            const ciudad = document.getElementById('buscadorCiudad').value;
-            if (ciudad && marcadores[ciudad]) resaltarCiudad(ciudad);
-        });
-        document.getElementById('buscadorCiudad').addEventListener('change', function() {
-            if (this.value && marcadores[this.value]) resaltarCiudad(this.value);
-        });
-        document.getElementById('btnInicio').addEventListener('click', regresarInicio);
-        document.getElementById('btnRegresar').addEventListener('click', () => { history.back(); });
-
-        // Inicializar gráficos
-        initChartColadas();
-        initChartGalletas();
-        initChartPresentes();
-        initChartResumen();
-        setupTabs();
-
-        window.resaltarCiudad = resaltarCiudad;
+    // 3. Tablas: Destacar / Filtrar columna
+    document.querySelectorAll('.col-quito').forEach(function(el) {
+        el.classList.remove('column-highlight');
+        if (ciudad === 'Guayaquil') {
+            el.style.display = 'none';
+        } else {
+            el.style.display = '';
+            if (ciudad === 'Quito') el.classList.add('column-highlight');
+        }
     });
+    document.querySelectorAll('.col-gye').forEach(function(el) {
+        el.classList.remove('column-highlight');
+        if (ciudad === 'Quito') {
+            el.style.display = 'none';
+        } else {
+            el.style.display = '';
+            if (ciudad === 'Guayaquil') el.classList.add('column-highlight');
+        }
+    });
+
+    // 4. KPIs Superiores
+    document.querySelectorAll('.kpi-superior-card').forEach(function(card) {
+        card.classList.remove('kpi-dimmed', 'kpi-highlight');
+    });
+    var kQ = [document.getElementById('kpi-coladas-uio'), document.getElementById('kpi-galletas-uio')];
+    var kG = [document.getElementById('kpi-coladas-gye'), document.getElementById('kpi-galletas-gye')];
+
+    if (ciudad === 'Quito') {
+        kG.forEach(function(c) { if (c) c.classList.add('kpi-dimmed'); });
+        kQ.forEach(function(c) { if (c) c.classList.add('kpi-highlight'); });
+        setText('val-presentes-coches', '71'); setText('sub-presentes-coches', 'Solo Quito');
+        setText('val-presentes-zapatos', '46'); setText('sub-presentes-zapatos', 'Solo Quito');
+        setText('presupuesto-total-val', '$12.053,42'); setText('presupuesto-ejecutado-val', '$5.954,17');
+        setText('presupuesto-porcentaje-val', '49%'); setText('presupuesto-restante-val', '$6.099,25');
+        setWidth('presupuesto-progress-fill', '49%'); setText('presupuesto-text-detail', '$5.954,17 de $12.053,42');
+    } else if (ciudad === 'Guayaquil') {
+        kQ.forEach(function(c) { if (c) c.classList.add('kpi-dimmed'); });
+        kG.forEach(function(c) { if (c) c.classList.add('kpi-highlight'); });
+        setText('val-presentes-coches', '114'); setText('sub-presentes-coches', 'Solo Guayaquil');
+        setText('val-presentes-zapatos', '11'); setText('sub-presentes-zapatos', 'Solo Guayaquil');
+        setText('presupuesto-total-val', '$4.987,78'); setText('presupuesto-ejecutado-val', '$2.203,96');
+        setText('presupuesto-porcentaje-val', '44%'); setText('presupuesto-restante-val', '$2.783,82');
+        setWidth('presupuesto-progress-fill', '44%'); setText('presupuesto-text-detail', '$2.203,96 de $4.987,78');
+    } else {
+        setText('val-presentes-coches', '185'); setText('sub-presentes-coches', 'Quito + Guayaquil');
+        setText('val-presentes-zapatos', '57'); setText('sub-presentes-zapatos', 'Quito + Guayaquil');
+        setText('presupuesto-total-val', '$17.041,20'); setText('presupuesto-ejecutado-val', '$8.158,13');
+        setText('presupuesto-porcentaje-val', '48%'); setText('presupuesto-restante-val', '$8.883,07');
+        setWidth('presupuesto-progress-fill', '48%'); setText('presupuesto-text-detail', '$8.158,13 de $17.041,20');
+    }
+
+    // 5. Gráficos
+    updateChartVisibility(ciudad);
+    console.log('[FILTRO] Filtro aplicado:', ciudad || 'TODOS');
+}
+
+function clearFiltro() { setFiltro(null); }
+
+function setText(id, text) { var el = document.getElementById(id); if (el) el.innerText = text; }
+function setWidth(id, w) { var el = document.getElementById(id); if (el) el.style.width = w; }
+
+function updateChartVisibility(ciudad) {
+    if (!chartColadas || !chartGalletas || !chartPresentes || !chartResumen || !chartCrecimiento) return;
+
+    // Coladas: 0=Quito2025, 1=Quito2026, 2=Gye2025, 3=Gye2026
+    // Galletas: 0=Quito2025, 1=Quito2026, 2=Gye2025, 3=Gye2026
+    if (ciudad === 'Quito') {
+        chartColadas.setDatasetVisibility(0, true);  chartColadas.setDatasetVisibility(1, true);
+        chartColadas.setDatasetVisibility(2, false); chartColadas.setDatasetVisibility(3, false);
+        chartGalletas.setDatasetVisibility(0, true);  chartGalletas.setDatasetVisibility(1, true);
+        chartGalletas.setDatasetVisibility(2, false); chartGalletas.setDatasetVisibility(3, false);
+        chartPresentes.setDatasetVisibility(0, true);  chartPresentes.setDatasetVisibility(1, false);
+        chartPresentes.setDatasetVisibility(2, true);  chartPresentes.setDatasetVisibility(3, false);
+        chartResumen.setDatasetVisibility(0, true);  chartResumen.setDatasetVisibility(1, false);
+        chartCrecimiento.setDatasetVisibility(0, true);  chartCrecimiento.setDatasetVisibility(1, true);
+        chartCrecimiento.setDatasetVisibility(2, false); chartCrecimiento.setDatasetVisibility(3, false);
+    } else if (ciudad === 'Guayaquil') {
+        chartColadas.setDatasetVisibility(0, false); chartColadas.setDatasetVisibility(1, false);
+        chartColadas.setDatasetVisibility(2, true);  chartColadas.setDatasetVisibility(3, true);
+        chartGalletas.setDatasetVisibility(0, false); chartGalletas.setDatasetVisibility(1, false);
+        chartGalletas.setDatasetVisibility(2, true);  chartGalletas.setDatasetVisibility(3, true);
+        chartPresentes.setDatasetVisibility(0, false); chartPresentes.setDatasetVisibility(1, true);
+        chartPresentes.setDatasetVisibility(2, false); chartPresentes.setDatasetVisibility(3, true);
+        chartResumen.setDatasetVisibility(0, false); chartResumen.setDatasetVisibility(1, true);
+        chartCrecimiento.setDatasetVisibility(0, false); chartCrecimiento.setDatasetVisibility(1, false);
+        chartCrecimiento.setDatasetVisibility(2, true);  chartCrecimiento.setDatasetVisibility(3, true);
+    } else {
+        for (var i = 0; i < 4; i++) {
+            chartColadas.setDatasetVisibility(i, true);
+            chartGalletas.setDatasetVisibility(i, true);
+            chartCrecimiento.setDatasetVisibility(i, true);
+        }
+        for (var j = 0; j < 4; j++) chartPresentes.setDatasetVisibility(j, true);
+        chartResumen.setDatasetVisibility(0, true); chartResumen.setDatasetVisibility(1, true);
+    }
+    chartColadas.update(); chartGalletas.update(); chartPresentes.update();
+    chartResumen.update(); chartCrecimiento.update();
+}
+
+// ========== MAPA ==========
+function initMap() {
+    map = L.map('map').setView([-1.2, -79.0], 6.5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap', maxZoom: 12, minZoom: 5
+    }).addTo(map);
+
+    fetch('https://raw.githubusercontent.com/fgochez/Ecuador_shapefile/master/ecuador_provincias.geojson')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            L.geoJSON(data, {
+                style: { fillColor: '#e8e8e8', weight: 1, opacity: 0.6, color: '#7D7877', fillOpacity: 0.3 },
+                onEachFeature: function(f, layer) {
+                    var n = f.properties.PROVINCIA || f.properties.NAME_1;
+                    if (n === 'Pichincha' || n === 'Guayas') layer.bindTooltip(n, { sticky: true, className: 'custom-tooltip' });
+                }
+            }).addTo(map);
+            agregarMarcadores();
+        }).catch(function() { agregarMarcadores(); });
+}
+
+function agregarMarcadores() {
+    var colores = { 'Quito': '#DB3109', 'Guayaquil': '#F5A623' };
+    for (var ciudad in ciudades) {
+        if (!ciudades.hasOwnProperty(ciudad)) continue;
+        var d = ciudades[ciudad], total = d.coladas + d.galletas + d.coches + d.zapatos;
+        var radius = Math.sqrt(total / 100) * 3 + 12;
+        var circle = L.circleMarker([d.lat, d.lng], {
+            radius: radius, fillColor: colores[ciudad], color: '#3E3A39', weight: 2, fillOpacity: 0.85
+        }).addTo(map).bindTooltip(ciudad + ': ' + total.toLocaleString() + ' entregas', { sticky: true, className: 'custom-tooltip' });
+        (function(c) { circle.on('click', function() { setFiltro(c); }); })(ciudad);
+        var icon = L.divIcon({
+            html: '<div style="font-weight:900;font-size:' + (total > 40000 ? '16px' : '13px') + ';color:white;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.5)">' + total.toLocaleString() + '</div>',
+            iconSize: [radius * 1.8, radius * 1.8], className: 'numero-marcador'
+        });
+        var marker = L.marker([d.lat, d.lng], { icon: icon });
+        (function(c) { marker.on('click', function() { setFiltro(c); }); })(ciudad);
+        marker.addTo(map);
+        marcadores[ciudad] = { marker: marker, circle: circle, lat: d.lat, lng: d.lng, total: total };
+    }
+    console.log('[MAPA] Marcadores agregados:', Object.keys(marcadores));
+}
+
+// ========== TABS TABLAS ==========
+function setupDetailTabs() {
+    var tabs = document.querySelectorAll('.detail-tab-btn');
+    var contents = document.querySelectorAll('.tab-content');
+    tabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            var target = tab.getAttribute('data-tab');
+            contents.forEach(function(c) { c.style.display = c.id === target ? 'block' : 'none'; });
+        });
+    });
+}
+
+// ========== GRÁFICOS ==========
+var dlSmall = { color: '#000', font: { size: 8 }, formatter: function(v) { return v.toLocaleString(); } };
+var dlTiny = { color: '#000', font: { size: 7 }, formatter: function(v) { return v; } };
+
+function initChartColadas() {
+    chartColadas = new Chart(document.getElementById('chartColadas').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: coladasQuito.labels,
+            datasets: [
+                { label: 'Quito 2025', data: coladasQuito['2025'], borderColor: 'rgba(125,120,119,0.7)', backgroundColor: 'rgba(125,120,119,0.1)', borderWidth: 2, borderDash: [5,3], fill: false, tension: 0.3, pointRadius: 4, pointBackgroundColor: '#7D7877', datalabels: dlSmall },
+                { label: 'Quito 2026', data: coladasQuito['2026'], borderColor: '#DB3109', backgroundColor: 'rgba(219,49,9,0.1)', borderWidth: 3, fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#DB3109', datalabels: dlSmall },
+                { label: 'Guayaquil 2025', data: coladasGuayaquil['2025'], borderColor: 'rgba(245,166,35,0.4)', backgroundColor: 'rgba(245,166,35,0.05)', borderWidth: 2, borderDash: [5,3], fill: false, tension: 0.3, pointRadius: 4, pointBackgroundColor: '#F5A623', datalabels: dlSmall },
+                { label: 'Guayaquil 2026', data: coladasGuayaquil['2026'], borderColor: '#F5A623', backgroundColor: 'rgba(245,166,35,0.15)', borderWidth: 3, fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#F5A623', datalabels: dlSmall }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { position: 'top', labels: { font: { size: 9 } } }, datalabels: { display: true } },
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Coladas', color: '#7D7877', font: { size: 9 } } } }
+        }
+    });
+}
+
+function initChartGalletas() {
+    chartGalletas = new Chart(document.getElementById('chartGalletas').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: galletasQuito.labels,
+            datasets: [
+                { label: 'Quito 2025', data: galletasQuito['2025'], borderColor: 'rgba(125,120,119,0.7)', backgroundColor: 'rgba(125,120,119,0.1)', borderWidth: 2, borderDash: [5,3], fill: false, tension: 0.3, pointRadius: 4, pointBackgroundColor: '#7D7877', datalabels: dlSmall },
+                { label: 'Quito 2026', data: galletasQuito['2026'], borderColor: '#DB3109', backgroundColor: 'rgba(219,49,9,0.1)', borderWidth: 3, fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#DB3109', datalabels: dlSmall },
+                { label: 'Guayaquil 2025', data: galletasGuayaquil['2025'], borderColor: 'rgba(245,166,35,0.4)', backgroundColor: 'rgba(245,166,35,0.05)', borderWidth: 2, borderDash: [5,3], fill: false, tension: 0.3, pointRadius: 4, pointBackgroundColor: '#F5A623', datalabels: dlSmall },
+                { label: 'Guayaquil 2026', data: galletasGuayaquil['2026'], borderColor: '#F5A623', backgroundColor: 'rgba(245,166,35,0.15)', borderWidth: 3, fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#F5A623', datalabels: dlSmall }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { position: 'top', labels: { font: { size: 9 } } }, datalabels: { display: true } },
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Galletas/Pan', color: '#7D7877', font: { size: 9 } } } }
+        }
+    });
+}
+
+function initChartPresentes() {
+    chartPresentes = new Chart(document.getElementById('chartPresentes').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+            datasets: [
+                { label: 'Coches Quito', data: presentesQuito.coches, backgroundColor: '#DB3109', borderRadius: 4, barPercentage: 0.2, datalabels: dlTiny },
+                { label: 'Coches Guayaquil', data: presentesGuayaquil.coches, backgroundColor: '#F5A623', borderRadius: 4, barPercentage: 0.2, datalabels: dlTiny },
+                { label: 'Zapatos Quito', data: presentesQuito.zapatos, backgroundColor: '#7D7877', borderRadius: 4, barPercentage: 0.2, datalabels: dlTiny },
+                { label: 'Zapatos Guayaquil', data: presentesGuayaquil.zapatos, backgroundColor: '#5D5A59', borderRadius: 4, barPercentage: 0.2, datalabels: dlTiny }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { position: 'top', labels: { font: { size: 8 } } }, datalabels: { display: true } },
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Cantidad', color: '#7D7877', font: { size: 9 } } } }
+        }
+    });
+}
+
+function initChartResumen() {
+    chartResumen = new Chart(document.getElementById('chartResumen').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Coladas', 'Galletas/Pan', 'Coches', 'Zapatos'],
+            datasets: [
+                { label: 'Quito', data: [18769, 17655, 71, 46], backgroundColor: '#DB3109', borderRadius: 4, barPercentage: 0.4, datalabels: { color: '#000', font: { size: 9 }, formatter: function(v) { return v.toLocaleString(); } } },
+                { label: 'Guayaquil', data: [6700, 6700, 114, 11], backgroundColor: '#F5A623', borderRadius: 4, barPercentage: 0.4, datalabels: { color: '#000', font: { size: 9 }, formatter: function(v) { return v.toLocaleString(); } } }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { position: 'top', labels: { font: { size: 9 } } }, datalabels: { display: true } },
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Cantidad Total', color: '#7D7877', font: { size: 9 } } } }
+        }
+    });
+}
+
+function initChartCrecimiento() {
+    // Acumulados mensuales para ver el crecimiento
+    var acumQuitoColadas2025 = cumSum(coladasQuito['2025']);
+    var acumQuitoColadas2026 = cumSum(coladasQuito['2026']);
+    var acumGyeColadas2025 = cumSum(coladasGuayaquil['2025']);
+    var acumGyeColadas2026 = cumSum(coladasGuayaquil['2026']);
+
+    chartCrecimiento = new Chart(document.getElementById('chartCrecimiento').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'],
+            datasets: [
+                { label: 'Quito 2025 (Acum.)', data: acumQuitoColadas2025, borderColor: 'rgba(125,120,119,0.6)', backgroundColor: 'rgba(125,120,119,0.05)', borderWidth: 2, borderDash: [6,3], fill: true, tension: 0.35, pointRadius: 5, pointBackgroundColor: '#7D7877', datalabels: dlSmall },
+                { label: 'Quito 2026 (Acum.)', data: acumQuitoColadas2026, borderColor: '#DB3109', backgroundColor: 'rgba(219,49,9,0.12)', borderWidth: 3, fill: true, tension: 0.35, pointRadius: 6, pointBackgroundColor: '#DB3109', datalabels: dlSmall },
+                { label: 'Guayaquil 2025 (Acum.)', data: acumGyeColadas2025, borderColor: 'rgba(245,166,35,0.4)', backgroundColor: 'rgba(245,166,35,0.03)', borderWidth: 2, borderDash: [6,3], fill: true, tension: 0.35, pointRadius: 5, pointBackgroundColor: '#ccc', datalabels: dlSmall },
+                { label: 'Guayaquil 2026 (Acum.)', data: acumGyeColadas2026, borderColor: '#F5A623', backgroundColor: 'rgba(245,166,35,0.15)', borderWidth: 3, fill: true, tension: 0.35, pointRadius: 6, pointBackgroundColor: '#F5A623', datalabels: dlSmall }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'top', labels: { font: { size: 9 } } },
+                datalabels: { display: true },
+                title: { display: true, text: 'Crecimiento Acumulado de Coladas', color: '#3E3A39', font: { size: 12, weight: 'bold' } }
+            },
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Acumulado', color: '#7D7877', font: { size: 9 } } } }
+        }
+    });
+}
+
+function cumSum(arr) {
+    var result = [], sum = 0;
+    for (var i = 0; i < arr.length; i++) { sum += arr[i]; result.push(sum); }
+    return result;
+}
+
+// ========== TABS GRÁFICOS ==========
+function setupTabs() {
+    var tabs = document.querySelectorAll('.tab-btn');
+    var canvases = [
+        document.getElementById('chartColadas'),
+        document.getElementById('chartGalletas'),
+        document.getElementById('chartPresentes'),
+        document.getElementById('chartResumen'),
+        document.getElementById('chartCrecimiento')
+    ];
+    var charts = [chartColadas, chartGalletas, chartPresentes, chartResumen, chartCrecimiento];
+
+    tabs.forEach(function(tab, index) {
+        tab.addEventListener('click', function() {
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            canvases.forEach(function(c) { c.style.display = 'none'; });
+            canvases[index].style.display = 'block';
+            if (charts[index]) charts[index].update();
+        });
+    });
+}
+
+// ========== INICIALIZACIÓN ==========
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('[INIT] DOMContentLoaded fired');
+    initMap();
+
+    // Poblar select
+    var select = document.getElementById('buscadorCiudad');
+    select.innerHTML = '<option value="">🔍 Buscar ciudad...</option>' +
+        Object.keys(ciudades).map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
+
+    // Eventos buscador
+    document.getElementById('btnBuscar').addEventListener('click', function() {
+        var c = document.getElementById('buscadorCiudad').value;
+        if (c && marcadores[c]) setFiltro(c);
+    });
+    document.getElementById('buscadorCiudad').addEventListener('change', function() {
+        if (this.value && marcadores[this.value]) setFiltro(this.value);
+        else if (!this.value) clearFiltro();
+    });
+    document.getElementById('btnInicio').addEventListener('click', clearFiltro);
+    document.getElementById('btnRegresar').addEventListener('click', function() { window.location.href = '../index.html#gestion-voluntariado'; });
+    document.getElementById('btnClearFilter').addEventListener('click', clearFiltro);
+
+    // *** FILTROS EN TABLAS - Vinculado a toda la columna (header y celdas) ***
+    document.querySelectorAll('.col-quito, .col-gye').forEach(function(cell) {
+        cell.addEventListener('click', function() {
+            var target = cell.classList.contains('col-quito') ? 'Quito' : 'Guayaquil';
+            console.log('[CLICK] Table cell/header clicked for:', target);
+            if (activeFilter === target) {
+                clearFiltro();
+            } else {
+                setFiltro(target);
+            }
+        });
+    });
+
+    // Click en KPI cards
+    var kpiIds = {
+        'kpi-coladas-uio': 'Quito', 'kpi-galletas-uio': 'Quito',
+        'kpi-coladas-gye': 'Guayaquil', 'kpi-galletas-gye': 'Guayaquil',
+        'kpi-presentes-coches': null, 'kpi-presentes-zapatos': null
+    };
+    for (var id in kpiIds) {
+        if (!kpiIds.hasOwnProperty(id)) continue;
+        var el = document.getElementById(id);
+        if (el) {
+            el.style.cursor = 'pointer';
+            (function(ciudad) {
+                el.addEventListener('click', function() {
+                    if (ciudad === null) clearFiltro();
+                    else if (activeFilter === ciudad) clearFiltro();
+                    else setFiltro(ciudad);
+                });
+            })(kpiIds[id]);
+        }
+    }
+
+    // Inicializar gráficos
+    initChartColadas();
+    initChartGalletas();
+    initChartPresentes();
+    initChartResumen();
+    initChartCrecimiento();
+    setupTabs();
+    setupDetailTabs();
+
+    console.log('[INIT] Todo inicializado correctamente');
+});
 </script>
 </body>
 </html>

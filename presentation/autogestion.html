@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUNDEBIP · Dashboard Presupuestario 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #1a1a2e;
+        }
+        .dashboard {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            border-radius: 20px;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .top-bar .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .top-bar .logo i { color: #e94560; font-size: 1.6rem; }
+        .btn-back {
+            background: #e94560;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .btn-back:hover { background: #c73652; transform: scale(1.02); }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border-top: 4px solid #e94560;
+            transition: all 0.3s;
+        }
+        .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(233,69,96,0.15); }
+        .kpi-card .label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #888; letter-spacing: 0.5px; }
+        .kpi-card .value { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
+        .kpi-card .sub { font-size: 12px; color: #666; background: #f5f5f5; padding: 2px 12px; border-radius: 20px; display: inline-block; }
+        .kpi-card.green { border-top-color: #2ecc71; }
+        .kpi-card.orange { border-top-color: #f39c12; }
+        .kpi-card.purple { border-top-color: #9b59b6; }
+        .kpi-card.blue { border-top-color: #3498db; }
+
+        /* Main Layout - Ahora con tabla más grande */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 0.9fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+        .panel-header {
+            padding: 16px 22px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-bottom: 1px solid #eee;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel-header i { color: #e94560; }
+        .panel-body { padding: 20px; }
+
+        /* Tabla - más grande y legible */
+        .table-responsive { 
+            overflow-x: auto; 
+            max-height: 520px;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background: #1a1a2e;
+            color: white;
+            padding: 12px 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+        }
+        tr:hover td { background: #faf0f2; }
+        .text-left { text-align: left; }
+        .fw-700 { font-weight: 700; }
+        .color-quito { color: #e94560; }
+        .color-gye { color: #3498db; }
+        .color-auto { color: #2ecc71; }
+
+        /* Ejecución - 100% */
+        .ejecucion-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0 12px;
+        }
+        .progress-track {
+            flex: 1;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            transition: width 0.8s ease;
+            width: 100%;
+        }
+        .ejecucion-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-card .label { font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600; }
+        .stat-card .value { font-size: 18px; font-weight: 800; }
+        .stat-card .value.green { color: #2ecc71; }
+
+        /* Gráficos */
+        .chart-container { position: relative; height: 280px; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: #f8f9fa;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .tab-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            font-size: 12px;
+            color: #888;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: #1a1a2e;
+            color: white;
+        }
+        .tab-btn:hover:not(.active) { background: #e9ecef; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .chart-wrapper { position: relative; height: 280px; }
+
+        /* Contenedor para tabla y gráficos - misma altura */
+        .panel-tabla { 
+            min-height: 580px; 
+        }
+        .panel-graficos { 
+            min-height: 580px; 
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .ejecucion-stats { grid-template-columns: repeat(2, 1fr); }
+            .top-bar { flex-direction: column; align-items: stretch; text-align: center; }
+            .panel-tabla, .panel-graficos { min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-hand-holding-heart"></i>
+            <span>FUNDEBIP · VOLUNTARIADO 2026</span>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <span style="background:rgba(255,255,255,0.1); padding:6px 16px; border-radius:20px; font-size:13px;">
+                <i class="fas fa-calendar-alt"></i> Ene - Jun 2026
+            </span>
+            <a href="#" class="btn-back" id="btnRegresar">
+                <i class="fas fa-arrow-left"></i> Regresar
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="label">Presupuesto Total</div>
+            <div class="value">$3.440,<span style="font-size:20px;">00</span></div>
+            <div class="sub">Asignado + Autogestión</div>
+        </div>
+        <div class="kpi-card green">
+            <div class="label">Autogestión</div>
+            <div class="value">$1.739,<span style="font-size:20px;">75</span></div>
+            <div class="sub">47% del total</div>
+        </div>
+        <div class="kpi-card blue">
+            <div class="label">Quito</div>
+            <div class="value">$1.087,<span style="font-size:20px;">79</span></div>
+            <div class="sub">31.6% del total</div>
+        </div>
+        <div class="kpi-card orange">
+            <div class="label">Guayaquil</div>
+            <div class="value">$612,<span style="font-size:20px;">45</span></div>
+            <div class="sub">17.8% del total</div>
+        </div>
+        <div class="kpi-card purple">
+            <div class="label">Total Eventos</div>
+            <div class="value">15</div>
+            <div class="sub">Actividades programadas</div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+        <!-- PANEL IZQUIERDO: TABLA DETALLADA - MÁS GRANDE -->
+        <div class="panel panel-tabla">
+            <div class="panel-header">
+                <i class="fas fa-list-ul"></i> Detalle de Presupuestos por Evento
+                <span style="margin-left:auto; font-size:12px; font-weight:400; color:#888;">
+                    <i class="fas fa-filter"></i> Clic en columna para ordenar
+                </span>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table id="tablaEventos">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;">MES</th>
+                                <th style="text-align:left;">EVENTO</th>
+                                <th class="color-quito">QUITO</th>
+                                <th class="color-gye">GUAYAQUIL</th>
+                                <th class="color-auto">AUTOGESTIÓN</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaBody">
+                            <!-- Los datos se cargan desde JavaScript -->
+                        </tbody>
+                        <!-- ELIMINADO EL TOTAL DE LA TABLA -->
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DERECHO: EJECUCIÓN + GRÁFICOS -->
+        <div class="panel panel-graficos">
+            <div class="panel-header">
+                <i class="fas fa-chart-pie"></i> Análisis de Ejecución
+            </div>
+            <div class="panel-body">
+
+                <!-- EJECUCIÓN - 100% -->
+                <div style="margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; font-weight:600; font-size:14px; margin-bottom:4px;">
+                        <span>Ejecución presupuestaria</span>
+                        <span style="color:#2ecc71;">100%</span>
+                    </div>
+                    <div class="ejecucion-bar">
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:100%;"></div>
+                        </div>
+                    </div>
+                    <div class="ejecucion-stats">
+                        <div class="stat-card">
+                            <div class="label">Presupuesto Total</div>
+                            <div class="value">$3.440,00</div>
+                        </div>
+                        <div class="stat-card" style="border-left:3px solid #2ecc71;">
+                            <div class="label">Ejecutado</div>
+                            <div class="value green">$3.440,00</div>
+                        </div>
+                        <div class="stat-card" style="border-left:3px solid #2ecc71;">
+                            <div class="label">% Ejecución</div>
+                            <div class="value green">100%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABS GRÁFICOS - MANTENIDOS IGUAL -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="tabDistribucion"><i class="fas fa-chart-pie"></i> Distribución</button>
+                    <button class="tab-btn" data-tab="tabComparativo"><i class="fas fa-chart-bar"></i> Comparativo</button>
+                    <button class="tab-btn" data-tab="tabMensual"><i class="fas fa-chart-line"></i> Mensual</button>
+                </div>
+
+                <div id="tabDistribucion" class="tab-content active">
+                    <div class="chart-wrapper"><canvas id="chartDistribucion"></canvas></div>
+                </div>
+                <div id="tabComparativo" class="tab-content">
+                    <div class="chart-wrapper"><canvas id="chartComparativo"></canvas></div>
+                </div>
+                <div id="tabMensual" class="tab-content">
+                    <div class="chart-wrapper"><canvas id="chartMensual"></canvas></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div style="text-align:center; color:#888; font-size:11px; padding:12px 0 4px; border-top:1px solid #eee;">
+        <i class="fas fa-database"></i> Datos actualizados · FUNDEBIP Voluntariado 2026 · Informe de Gestión
+    </div>
+</div>
+
+<script>
+    Chart.register(ChartDataLabels);
+
+    // ========== DATOS REALES ==========
+    const eventosData = [
+        { mes: 'FEBRERO', evento: 'Día del Médico', quito: 125.00, gye: 125.00, auto: 0 },
+        { mes: 'FEBRERO', evento: 'Día del Amor y la Amistad', quito: 0, gye: 0, auto: 60.00 },
+        { mes: 'FEBRERO', evento: 'Capacitación motivacional - Quito', quito: 304.20, gye: 105.00, auto: 0 },
+        { mes: 'MARZO', evento: 'Día del Policía', quito: 26.09, gye: 17.39, auto: 0 },
+        { mes: 'MARZO', evento: 'Día de la Mujer', quito: 34.44, gye: 25.83, auto: 15.00 },
+        { mes: 'MARZO', evento: 'Entrega de alimentos perecibles', quito: 0, gye: 0, auto: 50.00 },
+        { mes: 'ABRIL', evento: 'Charla Síndrome de Down', quito: 0, gye: 0, auto: 17.50 },
+        { mes: 'ABRIL', evento: 'Visitas de familias vulnerables', quito: 0, gye: 0, auto: 827.00 },
+        { mes: 'ABRIL', evento: 'Campaña de limpieza bucal CDI\'s', quito: 0, gye: 0, auto: 57.50 },
+        { mes: 'MAYO', evento: 'Día de las enfermeras', quito: 170.00, gye: 100.00, auto: 43.75 },
+        { mes: 'MAYO', evento: 'Día de la Madre', quito: 84.00, gye: 70.00, auto: 30.00 },
+        { mes: 'MAYO', evento: 'Visitas de familias vulnerables', quito: 0, gye: 0, auto: 42.00 },
+        { mes: 'JUNIO', evento: 'Día del Niño', quito: 225.00, gye: 27.55, auto: 555.00 },
+        { mes: 'JUNIO', evento: 'Día del Padre', quito: 119.06, gye: 141.68, auto: 0 },
+        { mes: 'JUNIO', evento: 'Visitas de familias vulnerables', quito: 0, gye: 0, auto: 42.00 }
+    ];
+
+    // Totales
+    const totalQuito = 1087.79;
+    const totalGye = 612.45;
+    const totalAuto = 1739.75;
+    const totalGeneral = totalQuito + totalGye + totalAuto;
+
+    // ========== CARGAR TABLA (SIN TOTAL) ==========
+    function cargarTabla() {
+        const tbody = document.getElementById('tablaBody');
+        tbody.innerHTML = '';
+        eventosData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align:left; font-weight:600;">${row.mes}</td>
+                <td style="text-align:left;">${row.evento}</td>
+                <td>${row.quito > 0 ? '$' + row.quito.toFixed(2) : '-'}</td>
+                <td>${row.gye > 0 ? '$' + row.gye.toFixed(2) : '-'}</td>
+                <td>${row.auto > 0 ? '$' + row.auto.toFixed(2) : '-'}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ========== GRÁFICOS ==========
+    let chartDistribucion, chartComparativo, chartMensual;
+
+    function initCharts() {
+        // 1. Distribución (Dona)
+        const ctx1 = document.getElementById('chartDistribucion').getContext('2d');
+        chartDistribucion = new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['Quito', 'Guayaquil', 'Autogestión'],
+                datasets: [{
+                    data: [totalQuito, totalGye, totalAuto],
+                    backgroundColor: ['#e94560', '#3498db', '#2ecc71'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 11 } } },
+                    datalabels: {
+                        formatter: (v) => '$' + v.toFixed(2),
+                        color: '#1a1a2e',
+                        font: { weight: 'bold', size: 10 },
+                        anchor: 'center'
+                    }
+                }
+            }
+        });
+
+        // 2. Comparativo (Barra)
+        const ctx2 = document.getElementById('chartComparativo').getContext('2d');
+        chartComparativo = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['Quito', 'Guayaquil', 'Autogestión'],
+                datasets: [{
+                    label: 'Presupuesto por categoría',
+                    data: [totalQuito, totalGye, totalAuto],
+                    backgroundColor: ['#e94560', '#3498db', '#2ecc71'],
+                    borderRadius: 6,
+                    barPercentage: 0.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        formatter: (v) => '$' + v.toFixed(2),
+                        color: '#1a1a2e',
+                        font: { weight: 'bold', size: 11 },
+                        anchor: 'end',
+                        align: 'top'
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: (v) => '$' + v } }
+                }
+            }
+        });
+
+        // 3. Mensual (Línea)
+        const ctx3 = document.getElementById('chartMensual').getContext('2d');
+        const meses = ['FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO'];
+        const totalPorMes = {};
+        eventosData.forEach(row => {
+            if (!totalPorMes[row.mes]) totalPorMes[row.mes] = 0;
+            totalPorMes[row.mes] += row.quito + row.gye + row.auto;
+        });
+        const valoresMensuales = meses.map(m => totalPorMes[m] || 0);
+
+        chartMensual = new Chart(ctx3, {
+            type: 'line',
+            data: {
+                labels: meses,
+                datasets: [{
+                    label: 'Presupuesto mensual',
+                    data: valoresMensuales,
+                    backgroundColor: 'rgba(233,69,96,0.1)',
+                    borderColor: '#e94560',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#e94560',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        formatter: (v) => '$' + v.toFixed(2),
+                        color: '#1a1a2e',
+                        font: { weight: 'bold', size: 10 },
+                        anchor: 'end',
+                        align: 'top',
+                        offset: 2
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: (v) => '$' + v } }
+                }
+            }
+        });
+    }
+
+    // ========== TABS ==========
+    function setupTabs() {
+        const tabs = document.querySelectorAll('.tab-btn');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(tab.dataset.tab).classList.add('active');
+
+                setTimeout(() => {
+                    [chartDistribucion, chartComparativo, chartMensual].forEach(c => c?.resize());
+                }, 100);
+            });
+        });
+    }
+
+    // ========== INICIO ==========
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarTabla();
+        initCharts();
+        setupTabs();
+
+        document.getElementById('btnRegresar').addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = '../index.html#gestion-voluntariado';
+        });
+
+        window.addEventListener('resize', () => {
+            [chartDistribucion, chartComparativo, chartMensual].forEach(c => c?.resize());
+        });
+    });
+</script>
+</body>
+</html>
